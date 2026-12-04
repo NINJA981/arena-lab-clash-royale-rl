@@ -1,216 +1,134 @@
-# Arena Lab
+# Arena Lab: a Clash Royale agent trained from blank weights
 
-**Compact deep learning agent for Clash Royale — trained from blank weights, instrumented end-to-end.**
+**PS-AI-02 — Build & train a deep learning model from scratch to play Clash Royale** ([problem statement](PROBLEM.md))
 
-Arena Lab is a single repository that contains the policy networks, training loops, parallel battle simulator dashboard, observation/action contracts, shipped checkpoints, judge-facing reports, and the technical website used to explain every decision the agent makes.
+Our submission is **CR Agent**: an 847,619-parameter board-as-tokens Transformer. It starts from PyTorch's random initialisation, is trained by imitation and then PPO plus self-play in a headless simulator, and plays live Training Camp matches on an Android phone through screen reading and ADB taps. A Streamlit dashboard shows its win rate from epoch 0 to the final checkpoint, where it places cards, and a live view of the phone.
 
-It also embeds two full training stacks under [`tracks/`](tracks/):
-
-- **`tracks/royale-lab/`** — RoyaleSim/RoyaleGym PPO control room (~4.06M MLP), generation checkpoints, phone bridge
-- **`tracks/cr-agent/`** — entity-token Transformer with BC→PPO, headless sim workers, live tooling
-
-> Use **Training Camp** or **Friendly Battles** only. Automating competitive matchmaking can violate the game’s Terms of Service.
+| | |
+|---|---|
+| Submission checkpoint | [`agents/cr-agent/checkpoints/ppo/final.pt`](agents/cr-agent/checkpoints/ppo/final.pt) (3.4 MB) |
+| Parameters | **847,619** (limit 10,000,000) |
+| Initialisation | random (`torch.manual_seed(0)`); no pre-trained gameplay weights, no external AI APIs |
+| Full evidence pack | [`agents/cr-agent/training_evidence/EVIDENCE.md`](agents/cr-agent/training_evidence/EVIDENCE.md) |
+| Rubric → evidence map | [`EVALUATION.md`](EVALUATION.md) |
 
 ---
 
-## Why this repo exists
+## Results
 
-Hard-coded bots collapse on unfamiliar decks. Huge remote models are too slow for elixir races. This project answers a narrower, harder ask:
+All simulator numbers are on **held-out seeds** (starting at 10,000,000, never used in training), with **1,000 games per row**. The 95% intervals are Wilson intervals.
 
-1. Design a **&lt;10M parameter** policy.
-2. Initialize it from **random weights**.
-3. Train it with imitation and/or PPO inside a fast local simulator.
-4. Deploy the same action interface to a live Training Camp match.
-5. Show **placement heatmaps** and **win-rate from checkpoint 0 → final** on a live dashboard.
+| Opponent | Untrained network (epoch 0) | After imitation (BC) | **Final (BC → PPO → self-play)** | Source |
+|---|---|---|---|---|
+| Random legal moves | 36.8% (368/1000) | — | **99.6%** (996/1000, CI 99.0–99.8) | [`runs/eval_baselines*.json`](agents/cr-agent/runs/) |
+| Simulator's built-in scripted bot, same deck | 0.4% (4/1000) | 46.7% | **52.0%** (520/1000, CI 48.9–55.1)¹ | [`runs/eval_baselines*.json`](agents/cr-agent/runs/), [`final_eval.log`](agents/cr-agent/training_evidence/logs/final_eval.log) |
+| Built-in bot with a random deck | — | 61.7% | **66.9%** | [`final_eval.log`](agents/cr-agent/training_evidence/logs/final_eval.log) |
+| Idle opponent (never plays; sanity check) | 100% | — | 100% | [`runs/eval_baselines.json`](agents/cr-agent/runs/eval_baselines.json) |
 
-Agents evolving this repository should treat [`AGENTS.md`](AGENTS.md) as the scoring rubric and [`PROBLEM.md`](PROBLEM.md) as the immutable brief.
+¹ A separate 1,000-game run during training gave 51.7%; both runs are inside each other's interval.
+
+**On a real phone** (Training Camp and the tutorial, against the game's own trainer AI), the record is 3 wins and 3 losses over 6 matches: W 3–0, L 1–2, L 0–3, W 3–1, W 2–0, L 0–1. It is a small sample, documented match by match in [`agents/cr-agent/README.md`](agents/cr-agent/README.md#on-the-phone-so-far) with screenshots in [`training_evidence/images/`](agents/cr-agent/training_evidence/images/INDEX.md).
+
+![Win rate vs the built-in bot by epoch, from random init](agents/cr-agent/training_evidence/charts/02_win_rate_by_epoch.png)
+
+---
+
+## Verify in under 5 minutes
+
+```bash
+cd agents/cr-agent
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m agent.model                                # prints 847,619 parameters
+.venv/bin/streamlit run dashboard/app.py                       # dashboard -> http://127.0.0.1:8501
+```
+
+With the simulator installed (`npm install && npm run setup:sim -- <simulator-git-url>`; see [Limitations](#limitations)):
+
+```bash
+.venv/bin/python -m pytest -q tests                            # 12 tests: masks, determinism, live mask == sim mask
+.venv/bin/python training_evidence/verify_training.py          # hashes, random-init fingerprint, quick 100-game checks (~30 s)
+.venv/bin/python -m agent.eval_baselines --games 1000          # final model vs random / idle / built-in bot
+.venv/bin/python -m agent.eval_baselines --ckpt init --games 1000 --out eval_baselines_init.json
+```
+
+Retraining from scratch: `python -m agent.train_bc` (20,000 teacher games, then imitation), then `python -m agent.train_ppo`.
+
+---
+
+## Three links
+
+| # | Link | What you see | Start it with |
+|---|---|---|---|
+| 1 | http://127.0.0.1:4173/ | Technical website: architecture, observation/action contract, training, evaluation, Decision Lab | `python scripts/serve_docs.py` (standard library only) |
+| 2 | http://127.0.0.1:4173/team.html | Team engineering guide | same server |
+| 3 | http://127.0.0.1:8765/ | Parallel-battle simulator dashboard: 20 live battles, placement heatmaps, analytics | `python agents/arena-lab/sim/server.py` (needs the Arena Lab battle engine, see [agents/arena-lab](agents/arena-lab/README.md)) |
+
+A static copy of link 3 is served at http://127.0.0.1:4173/dashboard/. The submission model's own live dashboard runs at http://127.0.0.1:8501 (see above).
+
+---
+
+## How it works (submission model)
+
+```mermaid
+flowchart LR
+  subgraph Train["Training (simulator, ~120 games/s)"]
+    S[Headless simulator<br/>8 Node workers] -->|399-float obs + legal mask| P
+    T[Built-in bot<br/>run on mirrored board] -->|teacher labels| BC[Imitation<br/>20k games]
+    BC --> P[Policy<br/>847,619 params]
+    P -->|PPO + KL to BC,<br/>then self-play| P
+  end
+  subgraph Live["Live (Android phone)"]
+    C[scrcpy frames] --> R[Screen reading<br/>elixir, hand, towers, enemies]
+    R -->|same 399-float obs| P2[Same policy]
+    P2 -->|wait or card + tile| A[ADB tap]
+  end
+  P -. checkpoint .-> P2
+  P2 --> D[Dashboard<br/>win rate by epoch,<br/>placement heatmap, live view]
+```
+
+- **Observation:** 64 entity tokens `[type, side, x, y, hp, valid]` plus globals (elixir, time, tower HP, hand, next card). The board is mirrored so the agent always plays from the bottom.
+- **Action:** `0` = wait, else `1 + slot·576 + row·18 + col`. That is 2,305 actions, masked by the simulator's own deploy rules.
+- **Network:** `[CLS, STATE, HAND×4, NEXT, UNIT×64]` tokens → 3-layer Transformer (d=128, 4 heads). It has a gate head (wait + card pointer), an 18×32 tile head and a detached value head.
+- **Training:** imitation of the built-in bot (5 epochs; epoch 4 is kept), then PPO with action masking and a KL penalty toward the imitation policy (8 epochs against the bot, then 6 epochs of self-play).
+- **Reward:** +1 for a win, −1 for a loss, plus 0.5 × the change in tower-damage difference.
 
 ---
 
 ## Repository layout
 
-| Path | Responsibility |
-|---|---|
-| [`tracks/royale-lab/`](tracks/royale-lab/) | **Integrated full stack** — RoyaleSim PPO lab, FastAPI dashboard, live phone path |
-| [`tracks/cr-agent/`](tracks/cr-agent/) | **Integrated full stack** — token Transformer BC/PPO, sim bridge, live tooling |
-| [`tracks/README.md`](tracks/README.md) | How the two tracks relate; per-track quick starts |
-| [`agent/`](agent/) | Curated policy implementations: phone CNN + token Transformer mirrors |
-| [`train/`](train/) | Curated BC / PPO / distill entrypoints |
-| [`sim/`](sim/) | Curated parallel battle runner + Arena Lab dashboard (`server.py`, `ui/`) |
-| [`bridge/`](bridge/) | `GameView` ↔ observation ↔ `Play` contracts; sim-as-device demos |
-| [`live/`](live/) | Device / Training Camp path notes |
-| [`models/`](models/) | Shipped curated checkpoints, curves, and metadata |
-| [`docs/site/`](docs/site/) | Technical website (overview, policy, training, team guide, Decision Lab) |
-| [`docs/dashboard/`](docs/dashboard/) | Static mirror of the simulator UI |
-| [`reports/`](reports/) | Judge brief + engineering brief |
-| [`runs/`](runs/) | Fresh experiment outputs |
-| [`data/fixtures/`](data/fixtures/) | Frozen boards / masks for regression |
-| [`AGENTS.md`](AGENTS.md) | How coding agents should evaluate and evolve the repo |
-| [`PROBLEM.md`](PROBLEM.md) | Challenge statement |
+```
+README.md            you are here
+EVALUATION.md        rubric criterion -> evidence file -> command to check it
+PROBLEM.md           challenge statement
+THIRD_PARTY.md       everything we did not write, and how it is used
+agents/
+  README.md          the three agents side by side
+  cr-agent/          SUBMISSION: token Transformer, BC -> PPO, live phone play, dashboard, evidence pack
+  royale-lab/        supporting experiment: 4.06M MLP actor-critic, PPO in RoyaleSim, FastAPI control room
+  arena-lab/         supporting experiment: structured-entity PPO + distillation on a private battle engine, bridge contracts
+docs/
+  site/              technical website (link 1 and 2)
+  dashboard/         static copy of the simulator dashboard
+reports/             pitch deck, judge brief, engineering brief
+scripts/serve_docs.py
+```
+
+The three agents were built in parallel by team members on different simulators. They share the action codec (wait + 4 slots × 18 × 32) but not observations or weights; checkpoints are never loaded across agents. See [`agents/README.md`](agents/README.md).
 
 ---
 
-## Quick start
+## Limitations
 
-### 1. Python env
+- **Simulator.** CR Agent trains in a third-party open-source Clash Royale clone that we use unmodified. It is not shipped in this repo; `npm run setup:sim -- <url>` fetches it, pinned to commit `23b483e5`. It approximates the real game, and its built-in bot is both the imitation teacher and the main opponent.
+- **Live sample is small.** Six phone matches (3 W / 3 L). The simulator results are the statistically meaningful ones.
+- **Screen reading is hand-written** (template matching and colour rules, not a trained detector). Enemy troops are seen as positions without types, and our own troops are not seen.
+- **Idle-opponent row is a sanity check only.** Even the untrained network wins those games.
+- **Supporting agents:** the Royale Lab gen-200 policy wins 56% (28/50) against its scripted opponent while random actions win 44% (22/50); the intervals overlap. The Arena Lab PPO lineage does not beat random (28% at update 0 and at update 70, 32 games each). Its battle engine is private. Both are reported for completeness, not as the submission.
 
-```bash
-python -m venv .venv
-# Windows
-.\.venv\Scripts\pip install -r requirements.txt
-# Unix
-.venv/bin/pip install -r requirements.txt
-```
+## Rules we follow
 
-Point the local battle engine (required for `sim/` and structured PPO) with env vars:
+- Training Camp / Friendly Battles only, on a secondary account; never ladder.
+- Policy weights trained from random init inside this project; no pre-trained gameplay models; no external AI APIs at decision time.
+- Third-party code and ideas are listed in [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
-```bash
-# Windows PowerShell
-$env:ARENA_ENGINE_INSTALL = "<path-to-engine-install>"
-$env:ARENA_TABLES = "<path-to-game-tables>"
-```
-
-### 2. Simulator dashboard (live battles + heatmaps)
-
-```bash
-python sim/server.py
-# open http://127.0.0.1:8765/
-```
-
-### 3. Technical website
-
-```bash
-python scripts/serve_docs.py
-# open http://127.0.0.1:4173/ and http://127.0.0.1:4173/team.html
-```
-
-### 4. Count parameters / smoke the phone CNN
-
-```bash
-python -m agent.model
-```
-
-### 5. Run structured PPO (engine required)
-
-```bash
-python train/train_ppo.py --out runs/ppo_smoke --minutes 5 --eval-every 1
-```
-
-### 6. Load a shipped checkpoint in the bridge demo
-
-```bash
-python bridge/run_sim_demo.py --checkpoint models/ppo/best.pt --battles 3 --realtime
-```
-
----
-
-## Model lineages (shipped)
-
-Full detail: [`models/MANIFEST.md`](models/MANIFEST.md).
-
-| Lineage | Path | Role | Notes |
-|---|---|---|---|
-| BC Transformer | `models/bc/final.pt` | Imitation of legal teacher plays | ~0.85M-class token policy |
-| PPO (Hog curriculum) | `models/ppo/` | Structured-entity PPO vs scripted/random | `best.pt`, `curve.csv`, epoch checkpoints |
-| Distill student | `models/distill/` | Compact student distilled from scripted teacher | Update curve + sparse checkpoints |
-
-Every lineage starts from blank weights for the **decision** policy. Perception helpers, if used for live pixels, are separate from the gameplay policy and must not be presented as “pretrained Clash Royale brains.”
-
----
-
-## Observation & action contract
-
-### Structured seat observation (PPO / distill)
-
-- Seat-oriented board: the learning seat is always at the bottom.
-- Header fields (elixir, time, tower HP fractions, …) scaled to ~`[0, 1]`.
-- Entity rows: card/type embeddings + side + position + HP; pooled with mean/max.
-- Legal mask over the flat action space; illegal logits are suppressed before sampling.
-
-### Phone CNN observation
-
-- Two RGB frames stacked → **6×288×128**, plus elixir scalar in `[0, 1]`.
-- Outputs: card logits `(wait + 4 slots)` and per-slot tile maps **32×18**.
-
-### Action codec (shared idea)
-
-```
-0                      = wait
-1 + slot*576 + row*18 + col = play hand[slot] at tile (col, row)
-slot ∈ {0..3}, col ∈ {0..17}, row ∈ {0..31}
-```
-
-Tile centres are `(col + 0.5, row + 0.5)` in seat space. Live play converts those centres through a calibrated screen map; the simulator consumes the same integer tile indices.
-
-### Reward (PPO)
-
-- Terminal: `+1` win / `-1` loss / `0` draw.
-- Optional potential shaping on tower-HP balance so intermediate pressure is learnable without rewriting the terminal return.
-
----
-
-## Training stack (technical)
-
-### Behavioral cloning
-
-- Teacher labels = legal scripted (or recorded) decisions.
-- Losses: wait/slot cross-entropy + tile cross-entropy on play rows (token policy), or a single masked categorical over 2,305 actions (flat head).
-- Always evaluate **checkpoint 0** before claiming imitation progress.
-
-### PPO
-
-- GAE advantages (`γ`, `λ` logged per run).
-- Clipped policy objective, value loss, entropy bonus.
-- Action masking at both sample time and update time (same temperature policy).
-- Opponents: `random`, `wait`, `scripted`, or frozen self-play checkpoints.
-- Artifacts: `policy.pt`, `best.pt`, `curve.csv`, `train_log.csv`, `metadata.json` (vocab + schema + provenance).
-
-### Distillation
-
-- Student clones the teacher’s action distribution on states collected in parallel battles.
-- Keeps the student under the param budget while transferring scripted competence quickly.
-
----
-
-## Dashboard & website
-
-| Surface | URL (local) | Source |
-|---|---|---|
-| Arena Lab battles / heatmaps / analytics | `http://127.0.0.1:8765/` | `sim/server.py` + `sim/ui/` |
-| Technical docs + Decision Lab | `http://127.0.0.1:4173/` | `docs/site/` |
-| Team engineering guide | `http://127.0.0.1:4173/team.html` | `docs/site/team.html` |
-
-The dashboard streams parallel battles over SSE, renders placement heatmaps, exports datasets, and is the judging instrument for “live instrumentation.” The docs site explains architecture, rewards, mechanics, and the bridge-push decision fixture end-to-end.
-
-Reports for presentation:
-
-- `reports/judge-brief.pptx`
-- `reports/engineering-brief.pptx`
-
----
-
-## Reproducibility checklist
-
-1. Pin engine install + tables paths via env vars; record data version in `metadata.json`.
-2. Log `n_params` at train start; abort narrative if ≥10M.
-3. Save checkpoint 0 and evaluate it.
-4. Prefer fixed-seed eval with N≥200 for headline win rates (±~3.5 pp at 200 games).
-5. Name one lineage per chart; never mix BC Transformer metrics with CNN/PPO curves.
-6. Keep `docs/site/` synchronized when contracts change.
-
----
-
-## Safety & scope
-
-- Decision policy: **from scratch**, no external AI APIs.
-- Live automation: Training Camp / Friendly only.
-- This repository does not redistribute the commercial game client.
-
----
-
-## For coding agents
-
-1. Read [`AGENTS.md`](AGENTS.md) — scoring rubric and evolution rules.
-2. Read [`PROBLEM.md`](PROBLEM.md) — immutable challenge text.
-3. Prefer changes that move a rubric score with evidence artifacts under `models/` or `runs/`.
-4. Do not add external product URLs, model-hub warm starts, or absolute machine paths to committed docs.
+Licensed under MIT ([`LICENSE`](LICENSE)); third-party components keep their own licences.
