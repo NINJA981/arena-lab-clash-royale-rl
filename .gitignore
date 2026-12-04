@@ -3,17 +3,56 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.ruff_cache/
 .mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
 *.egg-info/
 dist/
 build/
 
-# Experiment dumps (keep curated models/)
-agents/arena-lab/runs/**
+# Node (tsx for the simulator server)
+node_modules/
 
-# Local engine / tables (not redistributed here)
-vendor/engine/
-vendor/tables/
+# Third-party simulator, fetched by scripts/setup_sim.sh (not redistributed)
+vendor/
+
+# Checkpoints: only the two shipped final checkpoints are tracked
+checkpoints/*
+!checkpoints/bc/
+checkpoints/bc/*
+!checkpoints/bc/final.pt
+!checkpoints/ppo/
+checkpoints/ppo/*
+!checkpoints/ppo/final.pt
+models/
+yolov8n.pt
+
+# Local data, logs and live-play artefacts
+data/
+logs/
+!training_evidence/logs/
+runs/yolo/
+runs/live.jsonl
+runs/preview/
+runs/live_frame*
+runs/live_state*
+runs/live.stop
+runs/live.pid
+runs/launcher_*
+config/last_frame.png
+config/calibration_src.png
+config/calibration*.png
+templates/unlabeled/
+deck_assets/
+tmp/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.keystore
 
 # OS / editor
 .DS_Store
@@ -21,19 +60,4 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
-
-# Secrets / device
-**/*.keystore
-**/.env
-**/decisions.jsonl
-bridge/decisions.jsonl
-
-# Node (if added later)
-node_modules/
-
-# Track local envs / caches (source trees are committed; installs are not)
-agents/**/.venv/
-agents/**/node_modules/
-agents/**/__pycache__/
-agents/**/.pytest_cache/
-agents/cr-agent/tmp/
+.~lock.*#

@@ -1,8 +1,0 @@
-{"t": 1796393853.79649, "time": "19:47:33", "event": "session start", "serial": "RZCX904D1QV", "checkpoint": "runs/royale/arena1-mixed-cont/generation_000800.pt", "dry_run": false, "auto_camp": true}
-{"t": 1796393860.723125, "time": "19:47:40", "event": "tap", "why": "menu", "px": [657, 183]}
-{"t": 1796393862.884397, "time": "19:47:42", "event": "tap", "why": "Training Camp", "px": [441, 454]}
-{"t": 1796393866.381043, "time": "19:47:46", "event": "tap", "why": "start training match", "px": [486, 762]}
-{"t": 1796393871.0776079, "time": "19:47:51", "event": "tap", "why": "menu", "px": [657, 183]}
-{"t": 1796393873.21447, "time": "19:47:53", "event": "tap", "why": "Training Camp", "px": [441, 454]}
-{"t": 1796393878.7427871, "time": "19:47:58", "event": "match start", "match": 1, "folder": "match_001"}
-{"t": 1796393902.150754, "time": "19:48:22", "event": "tap", "why": "menu", "px": [657, 183]}
