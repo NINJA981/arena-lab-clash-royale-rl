@@ -1,56 +1,19 @@
-# Clash of Royals (thanni lorry)
+# CR Agent: technical details
 
-*cr-agent*: a small deep-learning agent that plays Clash Royale in real time on an Android phone or emulator.
-The **policy is trained from random weights** in a headless simulator, first by imitating the
-simulator's built-in bot, then with PPO and self-play. It has about 0.85 M parameters.
-No pre-trained gameplay or policy weights are used anywhere.
+Companion to the [README](../README.md), which has the results, setup and the rubric mapping. This page
+covers the observation and action contract, the model, screen reading and how to run live play.
 
-> **Use only Training Camp or Friendly Battles, on a secondary account.** Automating the game
-> can break Supercell's Terms of Service.
+> **Use only Training Camp or Friendly Battles, on a secondary account.** Automating the game can break
+> Supercell's terms of service.
 
-## Results
+## Simulator speed and per-epoch noise
 
-Measured on 1,000 fresh-seed games per row against the simulator's built-in bot (seeds never used in training). At 1,000 games a win rate is accurate to about ±1.6 points.
-
-| Policy | Win rate, same deck as the bot | Win rate, bot gets a random deck |
-|---|---|---|
-| Random legal actions | 0% (0/200) | not measured |
-| Model at random init | 0% (0/200) | not measured |
-| Imitation of the built-in bot (epoch 4) | 46.7% | 61.7% |
-| + PPO vs bot, then self-play (final, epoch 14) | **51.7%** | **66.9%** |
-| PPO epoch 12 | 56.0% | 64.0% |
-
-For reference, the built-in bot mirrored onto our side wins 44.5% (same deck, 200 games).
-The per-epoch curve in `runs/metrics.jsonl` uses 200 fixed seeds per epoch, so single epochs swing by several points (PPO epochs ranged from 37% to 61.5%).
-
-Speed: about 120 headless games per second on an Apple M5 with 8 Node workers; a PPO epoch takes about 80 seconds.
-
-## Layout
-
-| Path | What |
-|---|---|
-| `vendor/sim/` | Simulator: a third-party open-source Clash Royale clone, used **unmodified**. We did not write it and it is not included in this repo (see Quick start). |
-| `sim/server.ts` | JSON-lines server running N parallel battles (run via `tsx`) |
-| `sim/env.py` | Vectorized Python env (multi-process Node workers) |
-| `agent/model.py` | Board-as-tokens transformer policy (d=128, 3 layers, 4 heads) |
-| `agent/train_bc.py` | Imitation of the built-in bot (mirrored onto our side) |
-| `agent/train_ppo.py` | PPO with action masking, KL toward the BC policy, then self-play |
-| `live/` | ADB device, calibration, perception, live play |
-| `dashboard/app.py` | Streamlit dashboard (`runs/metrics.jsonl`, `runs/live.jsonl`) |
-| `tests/` | pytest: masks, determinism, teacher legality, live-mask == sim-mask |
-
-## Quick start
-
-```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-npm install                                 # tsx for the sim server
-npm run setup:sim -- <simulator-git-url>    # clone the third-party simulator into vendor/sim
-.venv/bin/python -m pytest -q tests
-.venv/bin/python -m sim.bench_random        # random policy vs bot (expect ~0% wins)
-.venv/bin/python -m agent.train_bc          # 20k teacher games -> BC policy
-.venv/bin/python -m agent.train_ppo         # PPO vs bot, then self-play
-.venv/bin/streamlit run dashboard/app.py
-```
+- About 120 headless games per second on an Apple M5 with 8 Node workers; a PPO epoch takes about 80 s.
+- The per-epoch curve in `runs/metrics.jsonl` uses 200 fixed seeds per epoch, so single epochs swing by
+  several points (PPO epochs ranged from 37% to 61.5%). Headline numbers use 1,000 held-out games.
+- PPO epoch 12 scored 56.0% (same deck) and 64.0% (random deck) in the 1,000-game evaluation; the final
+  checkpoint (epoch 14) is the one shipped and reported: the final epoch, not the best one
+  (see [`training_evidence/EVIDENCE.md`](../training_evidence/EVIDENCE.md)).
 
 ## Simulator interface
 
@@ -89,18 +52,19 @@ play/wait vs card decoding. No code or weights from it are used.
 
 ### On the phone so far
 
-Four matches, all against the game's own trainers (tutorial and Training Camp):
+Six matches, all against the game's own trainers (tutorial and Training Camp):
 
-| Match | What the agent could see | Result |
-|---|---|---|
-| Tutorial | elixir, hand, towers | Won 3–0 |
-| Training Camp | elixir, hand, towers | Lost 1–2 (overtime) |
-| Training Camp | elixir, hand, towers | Lost 0–3 |
-| Training Camp | + enemy troop positions | Won 3–1 (overtime) |
+| # | Match | What the agent could see | Elixir-reserve guard | Result |
+|---|---|---|---|---|
+| 1 | Tutorial | elixir, hand, towers | off | Won 3–0 |
+| 2 | Training Camp | elixir, hand, towers | off | Lost 1–2 (overtime) |
+| 3 | Training Camp | elixir, hand, towers | off | Lost 0–3 |
+| 4 | Training Camp | + enemy troop positions | off | Won 3–1 (overtime) |
+| 5 | Training Camp | + enemy troop positions | switched on partway through | Won 2–0 |
+| 6 | Training Camp | + enemy troop positions | on | Lost 0–1 |
 
-In the 0–3 loss, 15 of its 17 plays were attacks at one bridge and none were defensive. With enemy positions visible, 9 of 29 plays were defensive. One match after the change is not proof.
-
-Two later Training Camp matches, with the elixir-reserve guard described below: won 2–0 (guard switched on partway through) and lost 0–1.
+In the 0–3 loss, 15 of its 17 plays were attacks at one bridge and none were defensive. With enemy
+positions visible, 9 of 29 plays were defensive. A handful of matches is not proof of either effect.
 
 ### Elixir-reserve guard (a hand-written rule, not learned)
 
