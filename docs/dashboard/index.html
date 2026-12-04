@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arena Lab</title>
+<style>
+:root{
+  /* Arena Lab instrument tokens. Shared with docs.html.
+     Surfaces stack bg < panel < panel2. Inset is for readouts and fields.
+     Blue and red are team colors and match the heatmap series.
+     Brass is the chrome accent only. Elevation is for the modal, toast, and tooltip. */
+  --bg:#070b12;
+  --panel:#101722;
+  --panel2:#161e2c;
+  --inset:#0d1320;
+  --line:rgba(214,226,245,.10);
+  --line-strong:rgba(214,226,245,.18);
+  --text:#e8edf4;
+  --muted:#93a0b5;
+  --dim:#8492a6;
+  --blue:#338ced;
+  --blue-soft:rgba(51,140,237,.14);
+  --red:#eb6263;
+  --red-soft:rgba(235,98,99,.14);
+  --brass:#c6a35a;
+  --gold:#f5c542;
+  --green:#3cbe86;
+  --draw:#5b6780;
+  --spell:#7f9e96;
+  --troop:#6aabf1;
+  --grid:#243044;
+  --axis:#3c4b64;
+  --radius:8px;
+  --radius-sm:5px;
+  --shadow:0 24px 64px rgba(3,6,12,.55);
+  --ease:160ms ease;
+  --font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  --display:Bahnschrift,"Segoe UI Variable Display","Segoe UI Variable","Segoe UI",sans-serif;
+  --mono:"Cascadia Mono","Cascadia Code",Consolas,ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  color:var(--text);
+  font:13px/1.4 var(--font);
+  background:
+    radial-gradient(1100px 320px at 8% -40px, rgba(51,140,237,.075), transparent 70%),
+    radial-gradient(900px 280px at 96% -60px, rgba(235,98,99,.06), transparent 68%),
+    var(--bg);
+}
+button,select,input{font:inherit;color:inherit}
+::selection{background:rgba(198,163,90,.28);color:var(--text)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+button,a,.arena,.chip,summary{transition:background-color var(--ease),border-color var(--ease),color var(--ease),transform var(--ease),opacity var(--ease)}
+button:active,.arena:active,.pick .chip:active,.chosen .chip:active{transform:scale(.98)}
+button:disabled,button:disabled:active{opacity:.45;cursor:not-allowed;transform:none}
+.skip{position:absolute;left:12px;top:-40px;z-index:80;background:var(--brass);color:#161208;padding:6px 10px;border-radius:var(--radius-sm);font-weight:700;font-size:12px;text-decoration:none}
+.skip:focus{top:8px}
+/* instrument chrome: one row stays under 72px; narrow windows wrap */
+.top{position:sticky;top:0;z-index:16;background:var(--bg);border-bottom:1px solid var(--line)}
+.top-row{max-width:1680px;margin:0 auto;padding:0 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.logo{position:relative;width:26px;height:26px;border-radius:5px;background:#121a26;border:1px solid var(--line-strong);color:#f4f7fb;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:-.06em;line-height:1}
+.logo::before{content:"";position:absolute;left:-1px;top:5px;bottom:5px;width:2px;border-radius:1px;background:var(--brass)}
+.brand h1{margin:0;font-family:var(--display);font-size:15px;font-weight:650;letter-spacing:-.02em;line-height:1.1}
+.brand small{display:block;max-width:190px;color:var(--muted);font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;align-items:stretch;gap:0;margin:0}
+.tabs button,.tabs a{display:inline-flex;align-items:center;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--dim);padding:16px 10px 14px;border-radius:0;font-weight:600;font-size:12.5px;cursor:pointer;text-decoration:none}
+.tabs a{margin-left:4px;padding-left:14px;border-left:1px solid var(--line);color:var(--dim)}
+.tabs button:hover,.tabs a:hover{color:var(--text)}
+.tabs button.on{color:var(--text);background:transparent;border-bottom-color:var(--brass);box-shadow:none}
+.chrome-status{margin-left:auto;display:flex;align-items:center;gap:6px}
+.chrome-controls{display:flex;align-items:center;gap:6px;padding-left:10px;border-left:1px solid var(--line)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:12px;white-space:nowrap}
+.pill:has(.dot.on){border-color:rgba(60,190,134,.45);color:var(--text)}
+#ratePill{font-family:var(--mono);font-size:11px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.dot.on{background:var(--green);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+.btn{border:1px solid var(--line-strong);background:var(--panel2);padding:5px 10px;border-radius:var(--radius-sm);cursor:pointer;font-weight:650;font-size:12.5px}
+.btn:hover{border-color:rgba(214,226,245,.28);background:#1c2636}
+a.btn{color:var(--text);text-decoration:none;display:inline-flex;align-items:center}
+.btn.primary{background:#e7edf6;border-color:#e7edf6;color:#10151c}
+a.btn.primary{color:#10151c}
+.btn.primary:hover{background:#f5f8fc;border-color:#f5f8fc}
+.btn.ghost{background:transparent}
+.btn.ghost:hover{background:rgba(255,255,255,.03)}
+.btn.sm{padding:4px 8px;font-size:12px;border-radius:var(--radius-sm)}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:2px}
+.seg button{border:0;background:transparent;padding:3px 8px;border-radius:3px;cursor:pointer;color:var(--muted);font-weight:650;font-size:12px}
+.seg button.on{background:var(--inset);color:var(--text);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.app{max-width:1680px;margin:0 auto;padding:14px 18px 36px}
+.grid-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.25fr);gap:10px;margin-bottom:12px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 42%),var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:11px 12px}
+.card > h3,.card h3{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:7px}
+.card > h3{padding-bottom:8px;border-bottom:1px solid var(--line)}
+.side.blue{box-shadow:inset 0 2px 0 var(--blue)}
+.side.red{box-shadow:inset 0 2px 0 var(--red)}
+.swatch{width:8px;height:8px;border-radius:2px}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.row label{width:52px;color:var(--muted);font-size:12px}
+.field,select,.tools input{background:var(--inset);border:1px solid var(--line);border-radius:var(--radius-sm);padding:6px 8px;outline:none;color:var(--text)}
+.field{min-width:180px}
+select{flex:1;cursor:pointer}
+.field:focus,select:focus,.tools input:focus{border-color:var(--brass)}
+.deck{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.chip{background:var(--inset);border:1px solid var(--line);border-radius:var(--radius-sm);padding:4px 6px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.chip.troop{border-left:2px solid var(--troop)}
+.chip.building{border-left:2px solid var(--gold)}
+.chip.spell{border-left:2px solid var(--spell)}
+.linkbtn{background:none;border:0;color:var(--brass);cursor:pointer;padding:0;font-size:12px;font-weight:650}
+.linkbtn:hover{color:var(--text)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.kpi{background:var(--inset);border:1px solid var(--line);border-radius:var(--radius-sm);padding:6px 8px;min-width:0}
+.kpi b{display:block;font-family:var(--display);font-size:18px;font-weight:650;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi span{font-size:11px;color:var(--muted)}
+.kpi.blue b{color:var(--blue)} .kpi.red b{color:var(--red)}
+#chart{width:100%;height:84px;display:block}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:3px;border-radius:1px;margin-right:5px;vertical-align:middle}
+.strip{display:flex;gap:1px;margin-top:7px;height:6px}
+.strip span{flex:1;border-radius:0;min-width:2px}
+.section-head{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+.section-head h2{font-family:var(--display);font-size:13px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;margin:0}
+.progress{flex:0 0 180px;height:4px;background:var(--inset);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--brass);transition:width 180ms ease}
+.arenas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.faults{margin-top:8px;font-size:11.5px;color:var(--muted)}
+.faults b{color:var(--gold);font-weight:650}
+.arena{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:6px;cursor:pointer;position:relative}
+.arena:hover{border-color:var(--line-strong);background:var(--panel2)}
+.arena header{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11px;margin:0 1px 4px;color:var(--muted);font-variant-numeric:tabular-nums}
+.arena header b{color:var(--text);font-family:var(--display);font-weight:650}
+.score{font-weight:700;font-variant-numeric:tabular-nums}
+.score .b{color:var(--blue)} .score .r{color:var(--red)}
+.arena canvas{width:100%;aspect-ratio:18/32;display:block;border-radius:4px}
+.elix{display:flex;gap:3px;margin-top:5px}
+.elix div{flex:1;height:3px;background:var(--inset);border-radius:99px;overflow:hidden}
+.elix i{display:block;height:100%;width:0}
+.elix .eb,#fBarB{background:var(--blue)}
+.elix .er,#fBarR{background:var(--red)}
+.badge{position:absolute;inset:28px 6px 16px;display:grid;place-items:center;pointer-events:none}
+.badge span{padding:4px 8px;border-radius:4px;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.08em}
+.badge .blue{background:var(--blue);color:#07131f}
+.badge .red{background:var(--red);color:#1a0708}
+.badge .draw{background:#3e4a60;color:var(--text)}
+.badge .fault{background:var(--gold);color:#1a1406}
+.modal{position:fixed;inset:0;background:rgba(4,7,12,.78);display:none;align-items:center;justify-content:center;z-index:30;padding:18px}
+.modal.open{display:flex}
+.sheet{background:var(--panel);border:1px solid var(--line-strong);border-radius:12px;max-width:1100px;width:100%;max-height:94vh;overflow:auto;padding:16px 18px;box-shadow:var(--shadow)}
+.sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sheet-head h2{margin:0;font-family:var(--display);font-size:18px;font-weight:650;letter-spacing:-.02em}
+.close{margin-left:auto;background:var(--inset);border:1px solid var(--line);width:30px;height:30px;border-radius:var(--radius-sm);cursor:pointer;font-size:16px;color:var(--muted)}
+.close:hover{color:var(--text);border-color:var(--line-strong)}
+.focus{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:16px}
+#bigArena{width:100%;aspect-ratio:18/32;border-radius:6px;display:block;background:var(--inset)}
+.hand{display:grid;grid-template-columns:repeat(4,1fr) .8fr;gap:5px;margin:4px 0}
+.hcard{background:var(--inset);border:1px solid var(--line);border-radius:var(--radius-sm);padding:6px 22px 6px 7px;font-size:12px;position:relative;min-height:40px}
+.hcard em{position:absolute;top:5px;right:5px;font-style:normal;font-family:var(--mono);font-size:10px;background:transparent;color:var(--brass);border:1px solid var(--line-strong);border-radius:99px;min-width:16px;height:16px;padding:0 3px;display:grid;place-items:center;font-weight:650}
+.hcard.next{opacity:.55;border-style:dashed}
+.bar{height:6px;background:var(--inset);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0}
+.towers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 12px}
+.tw span{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.log{font-family:var(--mono);font-size:11.5px;line-height:1.45;background:var(--inset);border:1px solid var(--line);border-left:2px solid var(--brass);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:8px 10px;max-height:180px;overflow:auto}
+.log div{padding:2px 0;border-bottom:1px solid var(--line)}
+.log .b{color:var(--blue)} .log .r{color:var(--red)}
+.subhead{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:12px 0 6px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:4px;max-height:52vh;overflow:auto;padding:2px}
+.pick .chip{cursor:pointer;text-align:left}
+.pick .chip:hover{border-color:var(--line-strong)}
+.pick .chip.sel{background:rgba(198,163,90,.12);border-color:var(--brass);color:var(--text)}
+.tools{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.tools input{flex:1;min-width:160px}
+.chosen{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:10px}
+.chosen .chip{min-height:32px;cursor:pointer}
+.chosen .chip.empty{border-style:dashed;color:var(--dim);cursor:default}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line-strong);padding:8px 14px;border-radius:var(--radius);opacity:0;transition:opacity var(--ease);pointer-events:none;z-index:40;box-shadow:0 12px 32px rgba(3,6,12,.5);font-size:13px}
+.toast.show{opacity:1}
+.empty-state{grid-column:1/-1;padding:36px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line-strong);border-radius:var(--radius);background:rgba(255,255,255,.02)}
+[hidden]{display:none!important}
+.kpis6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-bottom:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden}
+.kpis6:empty{display:none}
+.kpis6 .kpi{background:transparent;border:0;border-right:1px solid var(--line);border-radius:0;padding:9px 11px}
+.kpis6 .kpi:last-child{border-right:0}
+.kpis6 .kpi b{font-size:20px}
+.kpis6 .kpi small{display:block;color:var(--dim);font-size:11px;margin-top:3px;line-height:1.35}
+.card-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-2px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.card-head h3{margin:0;border:0;padding:0}
+.card-head p{margin:0;color:var(--muted);font-size:12px;line-height:1.45;flex-basis:100%}
+.spacer{flex:1}
+.hm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fig{margin:0;position:relative}
+.fig figcaption{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.fig figcaption b{font-family:var(--display);font-size:13px;font-weight:650;letter-spacing:.02em}
+.hm-grid .fig:nth-child(1) figcaption b{color:var(--blue)}
+.hm-grid .fig:nth-child(2) figcaption b{color:var(--red)}
+.fig figcaption span{color:var(--muted);font-size:11.5px}
+.fig figcaption button{margin-left:auto}
+.hm,.multiples canvas{width:100%;aspect-ratio:18/32;display:block;border-radius:4px;background:var(--inset);border:1px solid var(--line);cursor:crosshair}
+.scale{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.scale i{flex:1;height:6px;border-radius:99px}
+.growth-ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.growth-ctl input[type=range]{flex:1;min-width:160px;accent-color:var(--brass)}
+.growth-label{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;min-width:220px}
+.growth-label b{color:var(--text)}
+.multiples{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:12px}
+.multiples figure{margin:0}
+.multiples canvas{cursor:default}
+.multiples figcaption{font-size:10.5px;color:var(--muted);text-align:center;margin-top:4px;font-variant-numeric:tabular-nums}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.chart{display:flex;flex-direction:column}
+.chart svg{width:100%;height:228px;display:block;overflow:visible;margin-top:auto}
+.chart .legend{margin:0 0 4px}
+.chart .legend i{height:8px;width:8px;border-radius:2px}
+.mt{margin-top:10px}
+table.cards{width:100%;border-collapse:collapse;font-size:12.5px}
+table.cards th{position:sticky;top:0;z-index:1;background:var(--panel);text-align:left;color:var(--dim);font-weight:650;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;padding:6px 8px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}
+table.cards th:hover{color:var(--text)}
+table.cards th.num,table.cards td.num{text-align:right;font-variant-numeric:tabular-nums}
+table.cards th[data-dir]{color:var(--text)}
+table.cards th[data-dir]::after{content:" ▾";color:var(--brass)}
+table.cards th[data-dir=asc]::after{content:" ▴";color:var(--brass)}
+table.cards td{padding:5px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+table.cards tr:hover td{background:rgba(255,255,255,.028)}
+.tdot{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.tdot.troop{background:var(--troop)}.tdot.building{background:var(--gold)}.tdot.spell{background:var(--spell)}
+.ibar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.ibar span{display:block;height:5px;border-radius:0 2px 2px 0;background:var(--blue);min-width:2px}
+.lowp{color:var(--dim)}
+.files{display:grid;gap:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.files:empty{display:none}
+.file{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:14px;align-items:center;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 12px}
+.file:last-child{border-bottom:0}
+.file:hover{background:rgba(255,255,255,.025)}
+.file .ext{width:34px;height:34px;border-radius:var(--radius-sm);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:10px;letter-spacing:.04em}
+.ext.csv{background:rgba(60,190,134,.12);color:var(--green)}
+.ext.json{background:rgba(132,146,166,.14);color:#c5d0e0}
+.file b{display:block;font-size:13px}
+.file small{color:var(--muted)}
+.file .n{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px;text-align:right}
+.path{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--inset);border:1px solid var(--line);border-radius:var(--radius-sm);padding:7px 9px;word-break:break-all}
+#schema{font-size:13px;color:var(--muted);line-height:1.55}
+.tip{position:fixed;pointer-events:none;z-index:50;background:var(--panel);border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:7px 9px;font-size:12px;box-shadow:0 12px 32px rgba(3,6,12,.5);opacity:0;transition:opacity 80ms linear;max-width:280px;font-variant-numeric:tabular-nums}
+.tip.show{opacity:1}
+.tip b{display:block;margin-bottom:3px;font-size:12.5px}
+.tip .sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.note{color:var(--muted);font-size:12px;margin-top:8px}
+.sheet,.pick,.log{scrollbar-width:thin;scrollbar-color:#2c384c transparent}
+@media (max-width:1400px){.arenas{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (max-width:1300px){
+  .kpis6{grid-template-columns:repeat(3,1fr)}
+  .kpis6 .kpi:nth-child(3n){border-right:0}
+  .kpis6 .kpi:nth-child(-n+3){border-bottom:1px solid var(--line)}
+  .multiples{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-width:1360px){
+  .top-row{row-gap:2px;padding-top:4px;padding-bottom:4px}
+  .chrome-status{margin-left:0}
+  .chrome-controls{border-left:0;padding-left:0}
+  .tabs button,.tabs a{padding:8px 10px}
+}
+@media (max-width:1100px){.grid-top{grid-template-columns:1fr 1fr}.grid-top .stats{grid-column:1/-1}.focus{grid-template-columns:1fr}}
+@media (max-width:900px){.hm-grid,.charts{grid-template-columns:1fr}.file{grid-template-columns:auto 1fr auto}.file .n{display:none}}
+@media (max-width:760px){.arenas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){
+  .grid-top{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .app{padding:12px}
+  .top-row{padding-left:12px;padding-right:12px}
+  .deck{grid-template-columns:repeat(2,1fr)}
+  .chosen{grid-template-columns:repeat(4,1fr)}
+  .field{min-width:0;width:100%}
+  .brand small{max-width:46vw}
+  .hand{grid-template-columns:repeat(2,1fr)}
+  .kpis6{grid-template-columns:repeat(2,1fr)}
+  .kpis6 .kpi{border-right:1px solid var(--line);border-bottom:0}
+  .kpis6 .kpi:nth-child(2n){border-right:0}
+  .kpis6 .kpi:nth-child(-n+4){border-bottom:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-row">
+    <div class="brand"><div class="logo" aria-hidden="true">AL</div><div><h1>Arena Lab</h1><small id="sub">battle engine battle simulator</small></div></div>
+    <nav class="tabs" id="tabs" aria-label="Views"><button data-view="live" class="on">Live</button><button data-view="analytics">Analytics</button><button data-view="data">Datasets</button><a href="/docs" target="_blank" rel="noopener">Docs ↗</a></nav>
+    <div class="chrome-status">
+      <span class="pill"><span class="dot" id="dot"></span><span id="state" aria-live="polite">Connecting…</span></span>
+      <span class="pill" id="ratePill">0 decisions/s</span>
+    </div>
+    <div class="chrome-controls" role="group" aria-label="Simulation controls">
+      <div class="seg" id="speeds" role="group" aria-label="Speed"></div>
+      <button class="btn primary" id="runBtn">Pause</button>
+      <button class="btn" id="restartBtn" title="Start a fresh batch of battles">New batch</button>
+      <button class="btn ghost" id="clearBtn" title="Reset the statistics">Clear stats</button>
+    </div>
+  </div>
+</header>
+<div class="app">
+<main id="main">
+  <section id="view-live">
+  <div class="grid-top">
+    <div class="card side blue" id="side-blue"></div>
+    <div class="card side red" id="side-red"></div>
+    <div class="card stats">
+      <h3>Results</h3>
+      <div class="kpis">
+        <div class="kpi"><b id="kBattles">0</b><span>battles finished</span></div>
+        <div class="kpi blue"><b id="kBlue">—</b><span id="kBlueSub">blue win rate</span></div>
+        <div class="kpi red"><b id="kRed">—</b><span id="kRedSub">red win rate</span></div>
+        <div class="kpi"><b id="kCrowns">—</b><span>avg crowns blue · red</span></div>
+      </div>
+      <canvas id="chart"></canvas>
+      <div class="legend"><span><i style="background:var(--blue)"></i>blue win rate, last 50</span><span><i style="background:var(--red)"></i>red win rate, last 50</span><span id="extra"></span></div>
+      <div class="strip" id="strip"></div>
+      <div class="faults" id="faults"></div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <h2 id="batchTitle">Batch</h2>
+    <div class="progress"><i id="prog" style="width:0"></i></div>
+    <span class="pill" id="batchPill">0 / 20 finished</span>
+  </div>
+  <div class="arenas" id="arenas"><div class="empty-state">Starting the simulator…</div></div>
+  </section>
+
+  <section id="view-analytics" hidden>
+    <div class="kpis6" id="aKpis"></div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Heatmaps</h3>
+        <div class="seg" id="hmMode"><button data-m="deploy" class="on">Card deployments</button><button data-m="presence">Unit presence</button></div>
+        <div class="spacer"></div>
+        <button class="btn sm" id="hmSheet">Download sheet · PNG</button>
+        <p id="hmNote">Every tile of the 18 × 32 arena, all battles so far. Blue's side is at the bottom. Hover a tile for its counts.</p>
+      </div>
+      <div class="hm-grid">
+        <figure class="fig"><figcaption><b>Blue</b><span id="hmCapB"></span><button class="btn sm ghost" data-png="hmB">PNG</button></figcaption><canvas class="hm" id="hmB"></canvas><div class="scale" id="hmScaleB"></div></figure>
+        <figure class="fig"><figcaption><b>Red</b><span id="hmCapR"></span><button class="btn sm ghost" data-png="hmR">PNG</button></figcaption><canvas class="hm" id="hmR"></canvas><div class="scale" id="hmScaleR"></div></figure>
+        <figure class="fig"><figcaption><b>Territory control</b><span>unit presence, blue vs red</span><button class="btn sm ghost" data-png="hmT">PNG</button></figcaption><canvas class="hm" id="hmT"></canvas><div class="scale" id="hmScaleT"></div></figure>
+      </div>
+    </div>
+
+    <div class="card mt">
+      <div class="card-head">
+        <h3>How the heatmaps grow</h3>
+        <div class="spacer"></div>
+        <div class="seg" id="grScale"><button data-s="fixed" class="on">Final scale</button><button data-s="frame">Each frame's own scale</button></div>
+        <p>A snapshot after every batch of 20 battles. On the final scale the colour fills in as data builds up; on each frame's own scale you see the pattern settle.</p>
+      </div>
+      <div class="growth-ctl">
+        <button class="btn primary sm" id="grPlay">▶ Play</button>
+        <input type="range" id="grSlider" min="0" max="0" value="0" aria-label="Snapshot">
+        <span class="growth-label" id="grLabel">Waiting for the first batch…</span>
+        <button class="btn sm ghost" id="grGif">Download frames · PNG strip</button>
+      </div>
+      <div class="hm-grid">
+        <figure class="fig"><figcaption><b>Blue</b><span id="grCapB"></span></figcaption><canvas class="hm" id="grB"></canvas></figure>
+        <figure class="fig"><figcaption><b>Red</b><span id="grCapR"></span></figcaption><canvas class="hm" id="grR"></canvas></figure>
+        <figure class="fig"><figcaption><b>Territory control</b></figcaption><canvas class="hm" id="grT"></canvas></figure>
+      </div>
+      <div class="subhead" style="margin-top:18px">Territory control, step by step</div>
+      <div class="multiples" id="multiples"></div>
+    </div>
+
+    <div class="charts">
+      <div class="card chart"><div class="card-head"><h3>Outcome per batch</h3><div class="spacer"></div><button class="btn sm ghost" data-svgpng="cOutcome" data-title="Outcome per batch">PNG</button><p>Share of the 20 battles each side won, last 40 batches</p></div>
+        <div class="legend"><span><i style="background:var(--blue)"></i>Blue win</span><span><i style="background:var(--red)"></i>Red win</span><span><i style="background:var(--draw)"></i>Draw</span></div><svg id="cOutcome"></svg></div>
+      <div class="card chart"><div class="card-head"><h3>When cards are played</h3><div class="spacer"></div><button class="btn sm ghost" data-svgpng="cTimeline" data-title="When cards are played">PNG</button><p>Average plays per battle in each 5 s of match time</p></div>
+        <div class="legend"><span><i style="background:var(--blue)"></i>Blue</span><span><i style="background:var(--red)"></i>Red</span></div><svg id="cTimeline"></svg></div>
+      <div class="card chart"><div class="card-head"><h3>Match length</h3><div class="spacer"></div><button class="btn sm ghost" data-svgpng="cDuration" data-title="Match length">PNG</button><p>Battles by duration, 10 s bins. Regulation ends at 3:00, overtime runs to 5:00</p></div><svg id="cDuration"></svg></div>
+      <div class="card chart"><div class="card-head"><h3>Crowns per battle</h3><div class="spacer"></div><button class="btn sm ghost" data-svgpng="cCrowns" data-title="Crowns per battle">PNG</button><p>How many towers each side took</p></div>
+        <div class="legend"><span><i style="background:var(--blue)"></i>Blue</span><span><i style="background:var(--red)"></i>Red</span></div><svg id="cCrowns"></svg></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Cards</h3><div class="spacer"></div>
+        <input id="cardSearch" class="field" placeholder="Filter cards…" aria-label="Filter cards">
+        <button class="btn sm" id="cardAll">Show all</button>
+        <a class="btn sm" href="/api/export/cards.csv">cards.csv</a>
+        <p>Win rate counts the battles a card was in a side's deck. Depth is the average row it was placed on, from the player's own back line (0) to the enemy's (31). Grey values rest on fewer than 10 battles.</p></div>
+      <div style="overflow:auto"><table class="cards" id="cardTable"></table></div>
+    </div>
+  </section>
+
+  <section id="view-data" hidden>
+    <div class="card">
+      <div class="card-head"><h3>Datasets</h3><div class="spacer"></div><a class="btn primary sm" href="/api/export/dataset.zip">Download everything · .zip</a>
+        <p>Written to disk as the simulation runs (flushed after every batch). Each battle is reproducible from its seed and decks.</p></div>
+      <div class="path" id="runDir"></div>
+      <div class="files mt" id="fileList"></div>
+    </div>
+    <div class="card mt">
+      <div class="card-head"><h3>Columns</h3></div>
+      <div id="schema"></div>
+    </div>
+  </section>
+</main>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<div class="modal" id="focusModal"><div class="sheet">
+  <div class="sheet-head"><h2 id="fTitle">Battle</h2><span class="pill" id="fSeed"></span><button class="close" data-close aria-label="Close">×</button></div>
+  <div class="focus">
+    <canvas id="bigArena"></canvas>
+    <div>
+      <div class="subhead" style="margin-top:0">Red · hand <span id="fElixR"></span></div>
+      <div class="hand" id="fHandR"></div>
+      <div class="bar"><i id="fBarR"></i></div>
+      <div class="towers" id="fTowR"></div>
+      <div class="subhead">Blue · hand <span id="fElixB"></span></div>
+      <div class="hand" id="fHandB"></div>
+      <div class="bar"><i id="fBarB"></i></div>
+      <div class="towers" id="fTowB"></div>
+      <div class="subhead">Recent plays</div>
+      <div class="log" id="fLog"></div>
+    </div>
+  </div>
+</div></div>
+
+<div class="modal" id="deckModal"><div class="sheet">
+  <div class="sheet-head"><h2 id="dTitle">Custom deck</h2><button class="close" data-close aria-label="Close">×</button></div>
+  <div class="chosen" id="dChosen"></div>
+  <div class="tools">
+    <input id="dSearch" placeholder="Search cards…">
+    <div class="seg" id="dFilter"></div>
+    <button class="btn" id="dRandom">Random 8</button>
+    <button class="btn primary" id="dSave" disabled>Use this deck</button>
+  </div>
+  <div class="pick" id="dPick"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let META = null, S = null, focusIdx = null, cardsById = {};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COL = { blue: css('--blue'), red: css('--red') };
+
+async function api(cmd, extra = {}) {
+  const r = await fetch('/api/control', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cmd, ...extra }) });
+  const j = await r.json(); if (!j.ok) toast(j.error || 'Request failed'); return j;
+}
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 2200); }
+
+/* ---------- setup ---------- */
+async function init() {
+  META = await (await fetch('/api/meta')).json();
+  META.cards.forEach(c => cardsById[c.id] = c);
+  const sub = `battle engine · data ${META.data_version} · ${META.n} battles per batch · ${META.cards.length} cards`;
+  $('#sub').textContent = sub; $('#sub').title = sub;
+  const sp = $('#speeds');
+  META.speeds.forEach(s => { const b = el('button', '', s === 'max' ? 'Max' : s); b.dataset.v = s; b.onclick = () => api('speed', { value: s }); sp.append(b); });
+  ['blue', 'red'].forEach(buildSide);
+  $('#runBtn').onclick = () => api(S && S.running ? 'pause' : 'run');
+  $('#restartBtn').onclick = () => api('restart').then(() => toast('New batch started'));
+  $('#clearBtn').onclick = () => api('clear').then(() => toast('Statistics cleared'));
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.modal').classList.remove('open'));
+  document.querySelectorAll('.modal').forEach(m => m.onclick = e => { if (e.target === m) m.classList.remove('open'); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
+    if (e.key === ' ' && e.target === document.body) { e.preventDefault(); $('#runBtn').click(); }
+  });
+  buildArenas();
+  connect();
+}
+
+function buildSide(side) {
+  const box = $('#side-' + side);
+  box.innerHTML = `<h3><span class="swatch" style="background:var(--${side})"></span>${side === 'blue' ? 'Blue · bottom' : 'Red · top'}</h3>
+    <div class="row"><label>Policy</label><select data-k="policy"></select></div>
+    <div class="row" data-k="ckrow" hidden><label>Model</label><select data-k="checkpoint"></select></div>
+    <div class="row"><label>Deck</label><select data-k="deck"></select></div>
+    <div class="deck" data-k="chips"></div>
+    <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:11.5px;color:var(--muted)" data-k="note"></span><button class="linkbtn" data-k="edit">Build custom deck →</button></div>`;
+  const pol = box.querySelector('[data-k=policy]');
+  Object.entries(META.policies).forEach(([k, v]) => pol.append(new Option(v, k)));
+  const ck = box.querySelector('[data-k=checkpoint]');
+  (META.checkpoints || []).forEach(c => ck.append(new Option(c.label, c.id)));
+  const dk = box.querySelector('[data-k=deck]');
+  Object.keys(META.presets).forEach(k => dk.append(new Option(k, k)));
+  dk.append(new Option('Random (new deck every battle)', 'Random'), new Option('Custom', 'Custom'));
+  pol.onchange = () => {
+    const body = { side, policy: pol.value };
+    if (pol.value === 'trained' && ck.value) body.checkpoint = ck.value;
+    api('side', body).then(j => { if (j && j.ok === false) toast(j.error || 'Policy change failed'); else toast(`${cap(side)} policy changed: new batch`); });
+  };
+  ck.onchange = () => api('side', { side, policy: 'trained', checkpoint: ck.value }).then(j => {
+    if (j && j.ok === false) toast(j.error || 'Checkpoint load failed');
+    else toast(`${cap(side)} model loaded: new batch`);
+  });
+  dk.onchange = () => { if (dk.value === 'Custom') { openDeck(side); return; } api('side', { side, deck: dk.value }).then(() => toast(`${cap(side)} deck changed: new batch`)); };
+  box.querySelector('[data-k=edit]').onclick = () => openDeck(side);
+}
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+function renderSide(side) {
+  const box = $('#side-' + side), c = S.cfg[side];
+  const pol = box.querySelector('[data-k=policy]'), dk = box.querySelector('[data-k=deck]');
+  const ck = box.querySelector('[data-k=checkpoint]'), ckrow = box.querySelector('[data-k=ckrow]');
+  const locked = !!c.deck_locked || c.policy === 'trained';
+  if (document.activeElement !== pol) pol.value = c.policy;
+  ckrow.hidden = c.policy !== 'trained';
+  if (c.policy === 'trained' && c.checkpoint && document.activeElement !== ck) ck.value = c.checkpoint;
+  if (document.activeElement !== dk) dk.value = c.deck;
+  dk.disabled = locked;
+  box.querySelector('[data-k=edit]').hidden = locked;
+  let names;
+  if (c.deck === 'Random') names = S.decks[side === 'blue' ? 0 : 1];
+  else if (c.custom && c.custom.length) names = c.custom.map(id => typeof id === 'string' && id.includes(' ') ? id : (cardsById[id]?.name || prettyMaybe(id)));
+  else names = META.presets[c.deck] || [];
+  if (c.model && c.model.deck && c.model.deck.length === 8) names = c.model.deck;
+  const typeOf = n => (META.cards.find(x => x.name === n) || {}).type || 'troop';
+  const key = names.join('|') + '|' + (c.model ? c.model.path : '');
+  const chips = box.querySelector('[data-k=chips]');
+  if (chips.dataset.key !== key) { chips.dataset.key = key; chips.innerHTML = names.map(n => `<div class="chip ${typeOf(n)}" title="${esc(n)}">${esc(n)}</div>`).join(''); }
+  if (c.model) {
+    const m = c.model;
+    const params = m.parameters != null ? Number(m.parameters).toLocaleString() + ' params' : '';
+    const upd = m.update != null ? 'update ' + m.update : '';
+    box.querySelector('[data-k=note]').textContent = [m.run + '/' + m.file, upd, params, m.device].filter(Boolean).join(' · ');
+  } else {
+    box.querySelector('[data-k=note]').textContent = c.deck === 'Random' ? "Showing battle #1's deck; each battle draws its own" : `${names.length} cards`;
+  }
+}
+function prettyMaybe(id) { return String(id).replace(/([a-z])([A-Z])/g, '$1 $2'); }
+
+/* ---------- arenas ---------- */
+const arenaEls = [];
+function buildArenas() {
+  const g = $('#arenas'); g.innerHTML = '';
+  for (let i = 0; i < META.n; i++) {
+    const a = el('div', 'arena');
+    a.tabIndex = 0;
+    a.setAttribute('role', 'button');
+    a.setAttribute('aria-label', 'Open battle ' + (i + 1));
+    a.innerHTML = `<header><b>#${i + 1}</b><span class="time">0:00</span><span class="score"><span class="b">0</span> – <span class="r">0</span></span></header>
+      <canvas></canvas><div class="elix"><div><i class="eb"></i></div><div><i class="er"></i></div></div><div class="badge"></div>`;
+    a.onclick = () => openFocus(i);
+    a.onkeydown = e => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); openFocus(i); };
+    g.append(a);
+    arenaEls.push({ root: a, cv: a.querySelector('canvas'), time: a.querySelector('.time'), b: a.querySelector('.score .b'), r: a.querySelector('.score .r'), eb: a.querySelector('.eb'), er: a.querySelector('.er'), badge: a.querySelector('.badge') });
+  }
+}
+
+function fitCanvas(cv) {
+  const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  const w = Math.round(r.width * d), h = Math.round(r.height * d);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  return [w, h, d];
+}
+
+function drawArena(cv, b, big) {
+  const [W, H, d] = fitCanvas(cv); if (!W) return;
+  const ctx = cv.getContext('2d');
+  const AW = META.arena[0], AH = META.arena[1];             // 1800 x 3200
+  const sx = x => x / AW * W, sy = y => H - y / AH * H, tile = W / 18;
+  // ground
+  const grd = ctx.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0, '#2a3d2c'); grd.addColorStop(.5, '#335236'); grd.addColorStop(1, '#2a3d2c');
+  ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,255,255,.025)';
+  for (let r = 0; r < 32; r++) for (let c = 0; c < 18; c++) if ((r + c) % 2) ctx.fillRect(c * tile, r * H / 32, tile, H / 32);
+  // half tint
+  ctx.fillStyle = 'rgba(255,90,95,.05)'; ctx.fillRect(0, 0, W, H / 2);
+  ctx.fillStyle = 'rgba(76,141,255,.05)'; ctx.fillRect(0, H / 2, W, H / 2);
+  // river and bridges
+  ctx.fillStyle = '#2b6f9e'; ctx.fillRect(0, sy(1700), W, sy(1500) - sy(1700));
+  ctx.fillStyle = '#8a6a43';
+  [[200, 500], [1300, 1600]].forEach(([a, z]) => ctx.fillRect(sx(a), sy(1720), sx(z) - sx(a), sy(1480) - sy(1720)));
+  if (!b) return;
+  // recent plays
+  const now = b.ms;
+  b.log.forEach(([seat, card, col, row, tick]) => {
+    const age = now - tick * 50; if (age < 0 || age > 2500) return;
+    const a = 1 - age / 2500;
+    ctx.strokeStyle = seat ? `rgba(255,90,95,${a})` : `rgba(76,141,255,${a})`; ctx.lineWidth = 2 * d;
+    ctx.strokeRect(col * tile + 1, H - (row + 1) * (H / 32) + 1, tile - 2, H / 32 - 2);
+  });
+  // areas, then units, then projectiles
+  const ents = b.ents;
+  ents.forEach(e => { if (e[0] !== 4) return; const r = Math.max(e[6], 150);
+    ctx.fillStyle = e[1] === 0 ? 'rgba(76,141,255,.18)' : e[1] === 1 ? 'rgba(255,90,95,.18)' : 'rgba(245,197,66,.18)';
+    ctx.beginPath(); ctx.arc(sx(e[2]), sy(e[3]), sx(r), 0, 7); ctx.fill(); });
+  ents.forEach(e => {
+    if (e[0] !== 2) return;
+    const king = Math.abs(e[2] - 900) < 50, s = (king ? 4 : 3) * tile, x = sx(e[2]) - s / 2, y = sy(e[3]) - s / 2;
+    const c = e[1] === 0 ? COL.blue : COL.red;
+    ctx.fillStyle = e[4] === 0 ? '#444' : c; ctx.globalAlpha = .9;
+    roundRect(ctx, x, y, s, s, 3 * d); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; roundRect(ctx, x + s * .25, y + s * .25, s * .5, s * .5, 2 * d); ctx.fill();
+    if (e[4] > 0) hpBar(ctx, x, y - 6 * d, s, 4 * d, e[4], c);
+  });
+  ents.forEach(e => {
+    if (e[0] !== 1) return;
+    const c = e[1] === 0 ? COL.blue : COL.red, r = Math.max(big ? 9 : 4, tile * .42);
+    ctx.fillStyle = c; ctx.beginPath(); ctx.arc(sx(e[2]), sy(e[3]), r, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1.2 * d; ctx.stroke();
+    if (e[4] >= 0 && e[4] < 1) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6 * d; ctx.beginPath(); ctx.arc(sx(e[2]), sy(e[3]), r + 1.5 * d, -Math.PI / 2, -Math.PI / 2 + e[4] * Math.PI * 2); ctx.stroke(); }
+    if (big) { const n = S.names[e[5]]; if (n) { ctx.font = `${10.5 * d}px ${css('--font')}`; ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.textAlign = 'center'; ctx.fillText(n, sx(e[2]), sy(e[3]) - r - 4 * d); } }
+  });
+  ents.forEach(e => { if (e[0] !== 3) return; ctx.fillStyle = '#ffe58a'; ctx.beginPath(); ctx.arc(sx(e[2]), sy(e[3]), Math.max(1.6 * d, tile * .14), 0, 7); ctx.fill(); });
+}
+function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function hpBar(ctx, x, y, w, h, f, c) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x, y, w, h); ctx.fillStyle = c; ctx.fillRect(x, y, w * f, h); }
+const mmss = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const RESULT = { blue: 'BLUE WINS', red: 'RED WINS', draw: 'DRAW', fault: 'REFUSED' };
+
+/* ---------- live data ---------- */
+function connect() {
+  const es = new EventSource('/api/stream');
+  es.onmessage = ev => { S = JSON.parse(ev.data); render(); };
+  es.onerror = () => { $('#state').textContent = 'Reconnecting…'; $('#dot').classList.remove('on'); };
+}
+
+function render() {
+  $('#state').textContent = S.running ? 'Running' : 'Paused';
+  $('#dot').classList.toggle('on', S.running);
+  $('#runBtn').textContent = S.running ? 'Pause' : 'Run';
+  $('#ratePill').textContent = `${Math.round(S.rate * META.n).toLocaleString()} decisions/s`;
+  document.querySelectorAll('#speeds button').forEach(b => b.classList.toggle('on', b.dataset.v === S.cfg.speed));
+  renderSide('blue'); renderSide('red');
+  // stats
+  const t = S.totals, n = t.battles;
+  $('#kBattles').textContent = n.toLocaleString();
+  const band = (w, label) => {
+    if (!w || w.p == null) return label;
+    const lo = Math.round(100 * w.lo), hi = Math.round(100 * w.hi);
+    return `95% CI ${lo}-${hi}% · n=${w.n}`;
+  };
+  const wb = S.wilson && S.wilson.blue, wr = S.wilson && S.wilson.red;
+  $('#kBlue').textContent = wb && wb.p != null ? Math.round(100 * wb.p) + '%' : (n ? Math.round(100 * t.blue / Math.max(1, n - t.faults)) + '%' : '—');
+  $('#kRed').textContent = wr && wr.p != null ? Math.round(100 * wr.p) + '%' : (n ? Math.round(100 * t.red / Math.max(1, n - t.faults)) + '%' : '—');
+  $('#kBlueSub').textContent = band(wb, 'blue win rate');
+  $('#kRedSub').textContent = band(wr, 'red win rate');
+  $('#kCrowns').textContent = n ? `${(t.crowns_blue / n).toFixed(2)} · ${(t.crowns_red / n).toFixed(2)}` : '—';
+  $('#extra').textContent = `draws ${t.draw}${t.faults ? ` · refused ${t.faults}` : ''}`;
+  drawChart(S.history);
+  const strip = $('#strip'), last = S.history.slice(-60);
+  strip.innerHTML = last.map(h => `<span title="${h.o}" style="background:${{ blue: 'var(--blue)', red: 'var(--red)', draw: 'var(--dim)', fault: 'var(--gold)' }[h.o]}"></span>`).join('');
+  const fl = S.faults[S.faults.length - 1];
+  $('#faults').innerHTML = S.banned.length || fl
+    ? `${S.pool} cards in the random pool${S.banned.length ? ` · <b>excluded (engine refused):</b> ${S.banned.map(esc).join(', ')}` : ''}${fl && !fl.cards.length ? ` · last refusal (battle ${fl.batch}.${fl.battle}): ${esc(fl.message.slice(0, 120))}` : ''}`
+    : `${S.pool} cards in the random pool`;
+  // batch
+  $('#batchTitle').textContent = `Batch ${S.batch}`;
+  $('#batchPill').textContent = `${S.batch_done} / ${META.n} finished`;
+  $('#prog').style.width = (100 * S.batch_done / META.n) + '%';
+  S.battles.forEach((b, i) => {
+    const a = arenaEls[i];
+    a.time.textContent = (b.ot ? 'OT ' : '') + mmss(b.ms); a.b.textContent = b.crowns[0]; a.r.textContent = b.crowns[1];
+    a.eb.style.width = (b.elixir[0] * 10) + '%'; a.er.style.width = (b.elixir[1] * 10) + '%';
+    a.badge.innerHTML = b.result ? `<span class="${b.result}">${RESULT[b.result]}</span>` : '';
+    a.root.style.opacity = b.result ? .82 : 1;
+    drawArena(a.cv, b, false);
+  });
+  if (focusIdx != null && $('#focusModal').classList.contains('open')) renderFocus();
+}
+
+function drawChart(hist) {
+  const cv = $('#chart'), [W, H, d] = fitCanvas(cv), ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(138,150,173,.18)'; ctx.lineWidth = 1;
+  [0, .5, 1].forEach(f => { ctx.beginPath(); ctx.moveTo(0, H - f * (H - 4) - 2); ctx.lineTo(W, H - f * (H - 4) - 2); ctx.stroke(); });
+  if (hist.length < 2) { ctx.fillStyle = css('--muted'); ctx.font = `${12 * d}px ${css('--font')}`; ctx.fillText('Win rates appear as battles finish', 8 * d, H / 2); return; }
+  const win = 50, pts = { blue: [], red: [] };
+  for (let k = 0; k < hist.length; k++) {
+    const sl = hist.slice(Math.max(0, k - win + 1), k + 1);
+    pts.blue.push(sl.filter(h => h.o === 'blue').length / sl.length);
+    pts.red.push(sl.filter(h => h.o === 'red').length / sl.length);
+  }
+  for (const side of ['red', 'blue']) {
+    ctx.strokeStyle = COL[side]; ctx.lineWidth = 2 * d; ctx.lineJoin = 'round'; ctx.beginPath();
+    pts[side].forEach((v, k) => { const x = k / (pts[side].length - 1) * W, y = H - v * (H - 4) - 2; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.stroke();
+  }
+}
+
+/* ---------- focus view ---------- */
+function openFocus(i) { focusIdx = i; $('#focusModal').classList.add('open'); renderFocus(); }
+function renderFocus() {
+  const b = S.battles[focusIdx];
+  $('#fTitle').innerHTML = `Battle #${focusIdx + 1} <span class="score" style="margin-left:8px"><span class="b" style="color:var(--blue)">${b.crowns[0]}</span> – <span class="r" style="color:var(--red)">${b.crowns[1]}</span></span> <span style="color:var(--muted);font-size:14px;font-weight:500;margin-left:6px">${b.ot ? 'Overtime ' : ''}${mmss(b.ms)}${b.result ? ' · ' + RESULT[b.result] : ''}</span>`;
+  $('#fSeed').textContent = `seed ${b.seed}`;
+  drawArena($('#bigArena'), b, true);
+  [['B', 0], ['R', 1]].forEach(([k, s]) => {
+    const hand = b.hands[s].map((c, j) => `<div class="hcard">${esc(S.names[c] || '—')}<em>${b.costs[s][j]}</em></div>`).join('') + `<div class="hcard next" title="next card">${esc(S.names[b.next[s]] || '—')}</div>`;
+    $('#fHand' + k).innerHTML = hand;
+    $('#fElix' + k).textContent = `· ${b.elixir[s].toFixed(1)} elixir`;
+    $('#fBar' + k).style.width = (b.elixir[s] * 10) + '%';
+    const lab = ['Left princess', 'King', 'Right princess'], c = s ? 'var(--red)' : 'var(--blue)';
+    $('#fTow' + k).innerHTML = b.towers[s].map((hp, j) => { const mx = b.towers_max[s][j] || 1; return `<div class="tw"><span>${lab[j]} · ${Math.max(0, hp).toLocaleString()}</span><div class="bar"><i style="width:${Math.max(0, 100 * hp / mx)}%;background:${c}"></i></div></div>`; }).join('');
+  });
+  $('#fLog').innerHTML = b.log.slice().reverse().map(([seat, card, col, row, tick]) => `<div><span class="${seat ? 'r' : 'b'}">${seat ? 'RED ' : 'BLUE'}</span> ${mmss(tick * 50)}  ${esc(S.names[card] || card)} → tile (${col}, ${row})</div>`).join('') || '<div style="color:var(--muted)">No plays yet</div>';
+}
+
+/* ---------- deck builder ---------- */
+let dSide = 'blue', dSel = [], dType = 'all';
+function openDeck(side) {
+  dSide = side; dSel = (S && S.cfg[side].custom.length === 8) ? [...S.cfg[side].custom] : [];
+  $('#dTitle').textContent = `Custom deck · ${cap(side)}`;
+  const f = $('#dFilter'); f.innerHTML = '';
+  ['all', 'troop', 'building', 'spell'].forEach(t => { const b = el('button', t === dType ? 'on' : '', cap(t === 'all' ? 'all' : t + 's')); b.onclick = () => { dType = t; f.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawPick(); }; f.append(b); });
+  $('#dSearch').value = ''; $('#dSearch').oninput = drawPick;
+  $('#dRandom').onclick = () => { const pool = [...META.cards]; dSel = []; while (dSel.length < 8) dSel.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id); drawPick(); };
+  $('#dSave').onclick = () => api('side', { side: dSide, custom: dSel }).then(j => { if (j.ok) { $('#deckModal').classList.remove('open'); toast(`${cap(dSide)} custom deck set: new batch`); } });
+  $('#deckModal').classList.add('open'); drawPick();
+}
+function drawPick() {
+  const q = $('#dSearch').value.toLowerCase();
+  $('#dChosen').innerHTML = Array.from({ length: 8 }, (_, k) => dSel[k] ? `<div class="chip ${cardsById[dSel[k]].type}" data-id="${esc(dSel[k])}" title="Remove">${esc(cardsById[dSel[k]].name)}</div>` : `<div class="chip empty">${k + 1}</div>`).join('');
+  $('#dChosen').querySelectorAll('[data-id]').forEach(c => c.onclick = () => { dSel = dSel.filter(x => x !== c.dataset.id); drawPick(); });
+  const list = META.cards.filter(c => (dType === 'all' || c.type === dType) && c.name.toLowerCase().includes(q));
+  const pick = $('#dPick'); pick.innerHTML = list.map(c => `<div class="chip ${c.type}${dSel.includes(c.id) ? ' sel' : ''}" data-id="${esc(c.id)}">${esc(c.name)}</div>`).join('');
+  pick.querySelectorAll('[data-id]').forEach(c => c.onclick = () => { const id = c.dataset.id; if (dSel.includes(id)) dSel = dSel.filter(x => x !== id); else if (dSel.length < 8) dSel.push(id); else toast('A deck has 8 cards'); drawPick(); });
+  $('#dSave').disabled = dSel.length !== 8;
+}
+
+window.addEventListener('resize', () => S && render());
+init().catch(e => { $('#arenas').innerHTML = `<div class="empty-state">Could not reach the simulator: ${esc(e.message)}</div>`; });
+</script>
+<script src="/ui/core.js"></script>
+<script src="/ui/heat.js"></script>
+<script src="/ui/charts.js"></script>
+<script src="/ui/tables.js"></script>
+</body>
+</html>

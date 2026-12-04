@@ -1,0 +1,151 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dashboard screenshots, scripted baseline results, and recorded learning experiments.">
+  <title>Simulator and results | Arena Lab</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="arena.js" defer></script>
+  <script src="evidence.js" defer></script>
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="crest" aria-hidden="true"><i></i></span><span>Arena Lab</span></a>
+    <span class="event">Clash of Commits</span>
+    <div class="top-actions">
+      <a class="event-link" href="#problem">Problem statement</a>
+      <a class="top-demo" href="demo.html">Decision lab <span aria-hidden="true">→</span></a>
+      <details class="mobile-nav"><summary>Chapters</summary><nav aria-label="Documentation"><div class="nav-group"><p>Guide</p><a href="index.html"><span class="nav-icon" aria-hidden="true">⌂</span>Overview</a>
+<a href="inputs.html"><span class="nav-icon" aria-hidden="true">◎</span>State &amp; perception</a>
+<a href="policy.html"><span class="nav-icon" aria-hidden="true">▦</span>Policy architecture</a>
+<a href="training.html"><span class="nav-icon" aria-hidden="true">↗</span>Training &amp; rewards</a>
+<a href="team.html"><span class="nav-icon" aria-hidden="true">≡</span>Team engineering guide</a></div>
+<div class="nav-group"><p>Review</p><a href="simulator.html" aria-current="page"><span class="nav-icon" aria-hidden="true">▣</span>Simulator and results</a>
+<a href="mechanics.html"><span class="nav-icon" aria-hidden="true">◈</span>Simulator mechanics</a>
+<a href="demo.html"><span class="nav-icon" aria-hidden="true">◇</span>Decision lab</a>
+<a href="evaluation.html"><span class="nav-icon" aria-hidden="true">▤</span>Evaluation</a></div></nav></details>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="rail">
+      <div class="rail-inner">
+        <nav aria-label="Documentation"><div class="nav-group"><p>Guide</p><a href="index.html"><span class="nav-icon" aria-hidden="true">⌂</span>Overview</a>
+<a href="inputs.html"><span class="nav-icon" aria-hidden="true">◎</span>State &amp; perception</a>
+<a href="policy.html"><span class="nav-icon" aria-hidden="true">▦</span>Policy architecture</a>
+<a href="training.html"><span class="nav-icon" aria-hidden="true">↗</span>Training &amp; rewards</a>
+<a href="team.html"><span class="nav-icon" aria-hidden="true">≡</span>Team engineering guide</a></div>
+<div class="nav-group"><p>Review</p><a href="simulator.html" aria-current="page"><span class="nav-icon" aria-hidden="true">▣</span>Simulator and results</a>
+<a href="mechanics.html"><span class="nav-icon" aria-hidden="true">◈</span>Simulator mechanics</a>
+<a href="demo.html"><span class="nav-icon" aria-hidden="true">◇</span>Decision lab</a>
+<a href="evaluation.html"><span class="nav-icon" aria-hidden="true">▤</span>Evaluation</a></div></nav>
+        <div class="rail-note"><span class="challenge-icon" aria-hidden="true">◆</span><div><strong>PS-AI-02</strong><span>AI &amp; Machine Learning</span></div></div>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <div class="content">
+        <header class="chapter-hero"><p class="breadcrumb"><a href="index.html">Docs</a><span aria-hidden="true">/</span>Simulator and results</p><h1>Simulator and results</h1><p>Dashboard screenshots, scripted baseline results, and recorded learning experiments.</p></header>
+<div class="doc-layout"><article class="reading">
+
+<section id="dashboard-capture" class="doc-section">
+  <div class="section-bar"><h2>Live simulator snapshot</h2><span class="fixture-label">Measured · scripted baseline</span></div>
+  <p>Captured <time datetime="2026-12-04T17:45:38Z">4 Dec 2026, 23:15 IST</time> from Arena Lab, run <code>20261204-230053</code>, batch 307. Both seats used the battle engine’s scripted bot. Blue used Giant Beatdown and Red drew a new random deck for each battle. The run used game data <code>17.456.261206</code> and 20 parallel battles.</p>
+  <dl class="capture-stats">
+    <div><dt>Scored battles</dt><dd>6,134</dd></div>
+    <div><dt>Blue win rate</dt><dd>66.34%</dd></div>
+    <div><dt>Card deployments</dt><dd>323,633</dd></div>
+  </dl>
+  <div class="capture-gallery">
+    <figure class="capture-wide">
+      <a href="assets/arena-dashboard-live.jpg"><img src="assets/arena-dashboard-live.jpg" width="1500" height="1050" alt="Arena Lab Live tab with both scripted policies, 6,136 finished battles, and 20 arena views." decoding="async"></a>
+      <figcaption><strong>Live batch.</strong> The results panel includes two engine refusals in its finished count. The analytics view excludes them from scoring.</figcaption>
+    </figure>
+    <figure>
+      <a href="assets/arena-dashboard-heatmaps.jpg"><img src="assets/arena-dashboard-heatmaps.jpg" width="1456" height="995" alt="Blue and Red card-deployment heatmaps beside the unit-presence territory map." loading="lazy" decoding="async"></a>
+      <figcaption><strong>Heatmaps.</strong> Deployments count card plays per tile. The territory map compares each side’s sampled unit presence.</figcaption>
+    </figure>
+    <figure>
+      <a href="assets/arena-dashboard-charts.jpg"><img src="assets/arena-dashboard-charts.jpg" width="1456" height="745" alt="Four charts showing batch outcomes, card-play timing, match duration, and crowns per battle." loading="lazy" decoding="async"></a>
+      <figcaption><strong>Analytics charts.</strong> The most populated duration bin started at 3:00 and held 2,690 battles.</figcaption>
+    </figure>
+    <figure class="capture-wide">
+      <a href="assets/arena-dashboard-datasets.jpg"><img src="assets/arena-dashboard-datasets.jpg" width="1456" height="1031" alt="Datasets tab with battle, play, card, heatmap, and snapshot exports for this run." loading="lazy" decoding="async"></a>
+      <figcaption><strong>Dataset exports.</strong> The snapshot listed 6,134 battle rows, 323,633 play rows, 131 card rows, four heatmap grids, and 148 retained snapshots.</figcaption>
+    </figure>
+  </div>
+  <h3>Results and denominators</h3>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Captured simulator outcomes">
+    <table><thead><tr><th scope="col">Outcome</th><th scope="col">Battles</th><th scope="col">Share of scored battles</th></tr></thead>
+      <tbody><tr><th scope="row">Blue win</th><td>4,069</td><td>66.34%</td></tr>
+      <tr><th scope="row">Red win</th><td>1,952</td><td>31.82%</td></tr>
+      <tr><th scope="row">Draw</th><td>113</td><td>1.84%</td></tr>
+      <tr><th scope="row">Engine refusal</th><td>2</td><td>Excluded</td></tr></tbody>
+    </table>
+  </div>
+  <p>The average scored battle lasted <strong>189.4 seconds</strong>. Overtime occurred in 30.3% and three-crown outcomes in 41.0% of scored battles. Blue logged 167,758 deployments and Red logged 155,875. Deployment totals are cumulative at capture time, so they can include plays from battles still in progress.</p>
+  <p>The exported grid is 18 columns by 32 rows in Blue’s frame, with row zero at the Blue back line. Presence is sampled once per second of simulated match time. The heatmaps summarize simulator activity. The <a href="demo.html#sandbox">Decision Lab</a> shows the different quantity of a card’s conditional tile probability on a single board.</p>
+  <p class="source-note">Screenshots and figures reflect one capture. The <a href="../dashboard/">running dashboard</a> and its <a href="../dashboard/">dataset ZIP</a> may show later totals.</p>
+</section>
+<section id="runner" class="doc-section">
+  <h2>Headless simulator loop</h2>
+  <div class="system-map">
+    <div><strong>Reset</strong><span>Use fixed seeds, decks, and opponent settings</span></div><span class="flow-arrow" aria-hidden="true">→</span>
+    <div><strong>Step</strong><span>Apply masked actions and run engine ticks</span></div><span class="flow-arrow" aria-hidden="true">→</span>
+    <div><strong>Record</strong><span>Read rewards, action outcomes, and match result</span></div>
+  </div>
+  <p><code>sim/server.ts</code> advances 15 simulator ticks per decision, which is 0.5 seconds in that engine. Its Python runner receives observations, legal actions, rewards, and terminal flags. The battle engine reference path uses 50 ms engine ticks and defaults to five ticks per decision. Treat these as separate environment configurations when comparing runs.</p>
+  <p>For a reproducible run, pin the simulator source and card-data version, verify startup before launching parallel workers, and log the seed and deck of every match. The browser Decision Lab uses deterministic demonstration fixtures. It can be reviewed independently of the training runtime.</p>
+  <p><a href="demo.html#sandbox">Open the interactive battle fixture</a> · <a href="training.html#ppo">Read the PPO rollout plan</a></p>
+</section>
+<section id="recorded" class="doc-section">
+  <div class="section-bar"><h2>Recorded BC checkpoints</h2><span class="fixture-label">Measured · token policy track</span></div>
+  <p>Win rate against the built-in bot across 200 fixed-seed games per checkpoint, using the same deck on both sides. The epoch 4 checkpoint won 100 of 200. At epoch 5, validation loss fell again while the win rate fell to 38%.</p>
+  <div class="evidence-bars" aria-label="Recorded win rates"><div><span>Init</span><span class="evidence-track" aria-hidden="true"><i style="--size:0%"></i></span><strong>0%</strong></div><div><span>Epoch 1</span><span class="evidence-track" aria-hidden="true"><i style="--size:46%"></i></span><strong>46%</strong></div><div><span>Epoch 2</span><span class="evidence-track" aria-hidden="true"><i style="--size:42.5%"></i></span><strong>42.5%</strong></div><div><span>Epoch 3</span><span class="evidence-track" aria-hidden="true"><i style="--size:44%"></i></span><strong>44%</strong></div><div><span>Epoch 4</span><span class="evidence-track" aria-hidden="true"><i style="--size:50%"></i></span><strong>50%</strong></div><div><span>Epoch 5</span><span class="evidence-track" aria-hidden="true"><i style="--size:38%"></i></span><strong>38%</strong></div></div>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Recorded behavioral cloning metrics"><table>
+    <thead><tr><th scope="col">Checkpoint</th><th scope="col">Win rate</th><th scope="col">Train loss</th><th scope="col">Validation loss</th><th scope="col">Exact tile accuracy</th></tr></thead>
+    <tbody><tr><th scope="row">Random initialization</th><td>0%</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">BC epoch 1</th><td>46%</td><td>2.802</td><td>1.356</td><td>56.4%</td></tr>
+<tr><th scope="row">BC epoch 2</th><td>42.5%</td><td>1.127</td><td>1.121</td><td>61.3%</td></tr>
+<tr><th scope="row">BC epoch 3</th><td>44%</td><td>0.846</td><td>1.061</td><td>64.6%</td></tr>
+<tr><th scope="row">BC epoch 4</th><td>50%</td><td>0.716</td><td>0.613</td><td>76.3%</td></tr>
+<tr><th scope="row">BC epoch 5</th><td>38%</td><td>0.602</td><td>0.575</td><td>77.7%</td></tr></tbody>
+  </table></div>
+  <p class="source-note">Source <code>./runs/metrics.jsonl</code>. These rows report the entity-token Transformer. The sample contains behavioral-cloning rows through epoch 5.</p>
+</section>
+<section id="placements" class="doc-section">
+  <h2>Recorded placement counts</h2>
+  <p>This heatmap counts the policy's actual plays across an evaluation checkpoint. Its brightness indicates counts within the selected checkpoint. The Decision Lab displays a different measure, the conditional probability of each tile for a particular card and state.</p>
+  <div class="measured-heat">
+    <div class="measured-field"><canvas id="measured-board" width="360" height="640" role="img" aria-label="Recorded placement counts board" aria-describedby="measured-summary"></canvas></div>
+    <div class="measured-controls">
+      <label class="input-label" for="heat-epoch">Evaluation checkpoint</label>
+      <select id="heat-epoch"><option value="0">Random initialization</option><option value="1">BC epoch 1</option><option value="2">BC epoch 2</option><option value="3">BC epoch 3</option><option value="4" selected>BC epoch 4</option><option value="5">BC epoch 5</option></select>
+      <dl class="measure-stats"><div><dt>Recorded plays</dt><dd id="heat-total">—</dd></div><div><dt>Most-used tile</dt><dd id="heat-peak">—</dd></div></dl>
+      <p id="measured-summary" class="small" role="status">The default checkpoint is BC epoch 4.</p>
+      <noscript><p>Enable JavaScript to compare checkpoint heatmaps.</p></noscript>
+    </div>
+  </div>
+</section>
+<section id="reference" class="doc-section">
+  <h2>live stack reference benchmark</h2>
+  <p>The historical evaluation compared an earlier live stack policy with its scripted Brain and meta-deck opponents. The rows below select checkpoints with 100 Brain games. The Brain win-rate intervals are from the repository report.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Historical live stack win rates"><table>
+    <thead><tr><th scope="col">Simulator steps</th><th scope="col">Brain win rate</th><th scope="col">95% Wilson interval</th><th scope="col">Meta-deck win rate</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1,024,000</th><td>9%</td><td>4.8–16.2%</td><td>77%</td></tr>
+      <tr><th scope="row">1,505,280</th><td>24%</td><td>16.7–33.2%</td><td>80%</td></tr>
+      <tr><th scope="row">4,392,960</th><td>42%</td><td>32.8–51.8%</td><td>91%</td></tr>
+      <tr><th scope="row">6,000,640</th><td>43%</td><td>33.7–52.8%</td><td>85%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="source-note">Source <code>live stack/reports/rl_sprint3/LEARNING_CURVE.csv</code>. Compare the columns within this historical suite. The proposed CNN has no measured match results in the guide.</p>
+</section>
+</article><nav class="toc" aria-label="On this page"><p>On this page</p><a href="#dashboard-capture">Dashboard snapshot</a><a href="#runner">Environment loop</a><a href="#recorded">Measured checkpoints</a><a href="#placements">Placement heatmap</a><a href="#reference">Historical benchmarks</a></nav></div>
+<footer class="site-footer"><span>Arena Lab</span><span>Clash of Commits · AI &amp; Machine Learning</span><a href="#overview">Overview</a></footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,124 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Clash of Commits technical documentation for a from-scratch Clash Royale policy.">
+  <title>Overview | Arena Lab</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="arena.js" defer></script>
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="crest" aria-hidden="true"><i></i></span><span>Arena Lab</span></a>
+    <span class="event">Clash of Commits</span>
+    <div class="top-actions">
+      <a class="event-link" href="#problem">Problem statement</a>
+      <a class="top-demo" href="demo.html">Decision lab <span aria-hidden="true">→</span></a>
+      <details class="mobile-nav"><summary>Chapters</summary><nav aria-label="Documentation"><div class="nav-group"><p>Guide</p><a href="index.html" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span>Overview</a>
+<a href="inputs.html"><span class="nav-icon" aria-hidden="true">◎</span>State &amp; perception</a>
+<a href="policy.html"><span class="nav-icon" aria-hidden="true">▦</span>Policy architecture</a>
+<a href="training.html"><span class="nav-icon" aria-hidden="true">↗</span>Training &amp; rewards</a>
+<a href="team.html"><span class="nav-icon" aria-hidden="true">≡</span>Team engineering guide</a></div>
+<div class="nav-group"><p>Review</p><a href="simulator.html"><span class="nav-icon" aria-hidden="true">▣</span>Simulator and results</a>
+<a href="mechanics.html"><span class="nav-icon" aria-hidden="true">◈</span>Simulator mechanics</a>
+<a href="demo.html"><span class="nav-icon" aria-hidden="true">◇</span>Decision lab</a>
+<a href="evaluation.html"><span class="nav-icon" aria-hidden="true">▤</span>Evaluation</a></div></nav></details>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="rail">
+      <div class="rail-inner">
+        <nav aria-label="Documentation"><div class="nav-group"><p>Guide</p><a href="index.html" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span>Overview</a>
+<a href="inputs.html"><span class="nav-icon" aria-hidden="true">◎</span>State &amp; perception</a>
+<a href="policy.html"><span class="nav-icon" aria-hidden="true">▦</span>Policy architecture</a>
+<a href="training.html"><span class="nav-icon" aria-hidden="true">↗</span>Training &amp; rewards</a>
+<a href="team.html"><span class="nav-icon" aria-hidden="true">≡</span>Team engineering guide</a></div>
+<div class="nav-group"><p>Review</p><a href="simulator.html"><span class="nav-icon" aria-hidden="true">▣</span>Simulator and results</a>
+<a href="mechanics.html"><span class="nav-icon" aria-hidden="true">◈</span>Simulator mechanics</a>
+<a href="demo.html"><span class="nav-icon" aria-hidden="true">◇</span>Decision lab</a>
+<a href="evaluation.html"><span class="nav-icon" aria-hidden="true">▤</span>Evaluation</a></div></nav>
+        <div class="rail-note"><span class="challenge-icon" aria-hidden="true">◆</span><div><strong>PS-AI-02</strong><span>AI &amp; Machine Learning</span></div></div>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1" class="home">
+      <div class="content">
+        
+        
+        
+        <section class="hero" aria-labelledby="hero-heading">
+          <div class="hero-copy">
+            <p class="eyebrow"><span aria-hidden="true"></span> AI &amp; Machine Learning</p>
+            <h1 id="hero-heading">Build a Clash Royale agent <em>from scratch.</em></h1>
+            <p class="hero-lead">From a battle frame to an exact tile. Read the architecture, follow the training plan, and inspect a complete policy decision.</p>
+            <div class="hero-actions">
+              <a class="button primary" href="demo.html">Open Decision Lab <span aria-hidden="true">→</span></a>
+              <a class="text-link" href="policy.html">Policy architecture <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <figure class="hero-instrument">
+            <div class="instrument-top"><span class="instrument-title"><span class="scope-icon" aria-hidden="true">▦</span> Placement preview</span><span class="instrument-status">Synthetic fixture</span></div>
+            <div class="instrument-body">
+              <div class="instrument-field"><canvas data-arena-preview width="360" height="640" role="img" aria-label="Bridge-push fixture showing a Cannon placement on column 8, row 19."></canvas></div>
+              <div class="instrument-readout">
+                <span class="micro">Selected action</span><strong>Cannon</strong><code>COL 08 · ROW 19</code>
+                <dl><div><dt>Own elixir</dt><dd>3 / 10</dd></div><div><dt>Grid</dt><dd>18 × 32</dd></div></dl>
+                <a href="demo.html">Inspect decision <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+            <figcaption><span>Bridge push</span><span class="instrument-scale"><i aria-hidden="true"></i> Placement probability</span></figcaption>
+          </figure>
+        </section>
+        <dl class="stats">
+          <div><dt>Phone CNN</dt><dd>1.81M <small>parameters</small></dd></div>
+          <div><dt>Placement grid</dt><dd>18 × 32 <small>tiles</small></dd></div>
+          <div><dt>Captured simulator baseline</dt><dd>6,134 <small>scored battles</small></dd></div>
+        </dl>
+        <section class="home-section" id="dashboard-evidence">
+          <h2>Simulator dashboard</h2>
+          <p>Review the captured battle engine batch, deployment heatmaps, and exported dataset. Both seats used the scripted policy for this baseline.</p>
+          <p><a class="text-link" href="simulator.html#dashboard-capture">View screenshots and recorded results <span aria-hidden="true">→</span></a></p>
+        </section>
+        <section class="home-section" id="chapters">
+          <h2>Explore the build</h2>
+          <p class="section-intro">The technical plan, from perception to held-out evaluation.</p>
+          <div class="chapter-grid">
+            <a class="chapter-card" href="inputs.html"><span class="chapter-icon" aria-hidden="true">◎</span><span><strong>State &amp; perception</strong><small>Read the screen, validate simulator fields, and encode both into one observation.</small></span><span class="card-arrow" aria-hidden="true">↗</span></a>
+            <a class="chapter-card" href="policy.html"><span class="chapter-icon" aria-hidden="true">▦</span><span><strong>Policy architecture</strong><small>Trace the tensors through a compact CNN and a legal-action mask.</small></span><span class="card-arrow" aria-hidden="true">↗</span></a>
+            <a class="chapter-card" href="training.html"><span class="chapter-icon" aria-hidden="true">↗</span><span><strong>Training &amp; rewards</strong><small>Collect labeled decisions, train from scratch, and improve with PPO.</small></span><span class="card-arrow" aria-hidden="true">↗</span></a>
+            <a class="chapter-card" href="evaluation.html"><span class="chapter-icon" aria-hidden="true">▤</span><span><strong>Evaluation</strong><small>Compare checkpoints on held-out decks and attach evidence for judges.</small></span><span class="card-arrow" aria-hidden="true">↗</span></a>
+          </div>
+        </section>
+                <section class="home-section" id="presentations">
+          <h2>Presentations</h2>
+          <div class="chapter-grid">
+            <a class="chapter-card" href="judge-brief.pptx" download><span class="chapter-icon" aria-hidden="true">▤</span><span><strong>Judge deck</strong><small>Benchmark charts, placement heatmaps, and the demo walkthrough.</small></span><span class="card-arrow" aria-hidden="true">↓</span></a>
+            <a class="chapter-card" href="engineering-brief.pptx" download><span class="chapter-icon" aria-hidden="true">≡</span><span><strong>Team deck</strong><small>Input contracts, a worked PPO example, and integration checks.</small></span><span class="card-arrow" aria-hidden="true">↓</span></a>
+          </div>
+        </section>
+        <section class="home-section" id="system">
+          <h2>Proposed shared encoder</h2>
+          <div class="system-map">
+            <div class="system-inputs"><div><strong>battle engine</strong><span>Java battle ticks and Python seat observations</span></div><div><strong>live stack</strong><span>Emulator frames, HUD perception, and battle tracking</span></div></div>
+            <span class="flow-arrow" aria-hidden="true">→</span><div><strong>Shared encoder</strong><span>Aligned features and legality mask</span></div>
+            <span class="flow-arrow" aria-hidden="true">→</span><div><strong>PyTorch policy</strong><span>Wait or choose a card and a tile</span></div>
+          </div>
+          <p>This design would use a shared observation contract for simulator training and emulator inference. The current phone CNN consumes two RGB frames and elixir. The current dashboard runs the battle engine’s baseline policies. See the <a href="policy.html#current-phone">implemented model and trainer</a>.</p>
+        </section>
+        <section class="home-section" id="bases">
+          <h2>Repository map</h2>
+          <dl class="repo-list">
+            <div><dt>agent/ + train/</dt><dd>Policy networks and from-scratch training loops (BC, PPO, distill). Start with <code>agent/model.py</code> and <code>train/train_ppo.py</code>.</dd></div>
+            <div><dt>sim/ + docs/</dt><dd>Live dashboard, mechanics, decision lab, and judge-facing evidence. Start with <code>sim/ui/index.html</code> and <code>docs/site/team.html</code>.</dd></div>
+          </dl>
+          <p class="source-note">Scope and size cap follow the AI &amp; Machine Learning challenge brief in <a href="#problem">PROBLEM.md</a>.</p>
+        </section>
+        
+        <footer class="site-footer"><span>Arena Lab</span><span>Clash of Commits · AI &amp; Machine Learning</span><a href="#overview">Overview</a></footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

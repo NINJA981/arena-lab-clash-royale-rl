@@ -1,0 +1,35 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Experiment dumps (keep curated models/)
+runs/**
+!runs/.gitkeep
+!runs/bc_metrics.jsonl
+!runs/self_eval.json
+
+# Local engine / tables (not redistributed here)
+vendor/engine/
+vendor/tables/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Secrets / device
+**/*.keystore
+**/.env
+**/decisions.jsonl
+bridge/decisions.jsonl
+
+# Node (if added later)
+node_modules/

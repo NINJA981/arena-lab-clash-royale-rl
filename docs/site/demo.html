@@ -1,0 +1,123 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore how elixir and placement rules shape the policy’s next move.">
+  <title>Decision lab | Arena Lab</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="arena.js" defer></script>
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="crest" aria-hidden="true"><i></i></span><span>Arena Lab</span></a>
+    <span class="event">Clash of Commits</span>
+    <div class="top-actions">
+      <a class="event-link" href="#problem">Problem statement</a>
+      <a class="top-demo" href="demo.html" aria-current="page">Decision lab <span aria-hidden="true">→</span></a>
+      <details class="mobile-nav"><summary>Chapters</summary><nav aria-label="Documentation"><div class="nav-group"><p>Guide</p><a href="index.html"><span class="nav-icon" aria-hidden="true">⌂</span>Overview</a>
+<a href="inputs.html"><span class="nav-icon" aria-hidden="true">◎</span>State &amp; perception</a>
+<a href="policy.html"><span class="nav-icon" aria-hidden="true">▦</span>Policy architecture</a>
+<a href="training.html"><span class="nav-icon" aria-hidden="true">↗</span>Training &amp; rewards</a>
+<a href="team.html"><span class="nav-icon" aria-hidden="true">≡</span>Team engineering guide</a></div>
+<div class="nav-group"><p>Review</p><a href="simulator.html"><span class="nav-icon" aria-hidden="true">▣</span>Simulator and results</a>
+<a href="mechanics.html"><span class="nav-icon" aria-hidden="true">◈</span>Simulator mechanics</a>
+<a href="demo.html" aria-current="page"><span class="nav-icon" aria-hidden="true">◇</span>Decision lab</a>
+<a href="evaluation.html"><span class="nav-icon" aria-hidden="true">▤</span>Evaluation</a></div></nav></details>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="rail">
+      <div class="rail-inner">
+        <nav aria-label="Documentation"><div class="nav-group"><p>Guide</p><a href="index.html"><span class="nav-icon" aria-hidden="true">⌂</span>Overview</a>
+<a href="inputs.html"><span class="nav-icon" aria-hidden="true">◎</span>State &amp; perception</a>
+<a href="policy.html"><span class="nav-icon" aria-hidden="true">▦</span>Policy architecture</a>
+<a href="training.html"><span class="nav-icon" aria-hidden="true">↗</span>Training &amp; rewards</a>
+<a href="team.html"><span class="nav-icon" aria-hidden="true">≡</span>Team engineering guide</a></div>
+<div class="nav-group"><p>Review</p><a href="simulator.html"><span class="nav-icon" aria-hidden="true">▣</span>Simulator and results</a>
+<a href="mechanics.html"><span class="nav-icon" aria-hidden="true">◈</span>Simulator mechanics</a>
+<a href="demo.html" aria-current="page"><span class="nav-icon" aria-hidden="true">◇</span>Decision lab</a>
+<a href="evaluation.html"><span class="nav-icon" aria-hidden="true">▤</span>Evaluation</a></div></nav>
+        <div class="rail-note"><span class="challenge-icon" aria-hidden="true">◆</span><div><strong>PS-AI-02</strong><span>AI &amp; Machine Learning</span></div></div>
+      </div>
+    </aside>
+    <main id="main" class="demo-page" tabindex="-1">
+      <div class="content">
+        <header class="chapter-hero"><p class="breadcrumb"><a href="index.html">Docs</a><span aria-hidden="true">/</span>Decision lab</p><h1>Decision lab</h1><p>Explore how elixir and placement rules shape the policy’s next move.</p></header>
+        <nav class="toc" aria-label="On this page"><a href="#sandbox">Battle snapshot</a><a href="#progress">Training progression</a><a href="#live">Live data contract</a></nav>
+        
+            <section class="doc-section demo-section" id="sandbox" aria-label="Battle snapshot">
+        <noscript><p class="note">Enable JavaScript to explore the battle. The bridge scenario waits at two elixir and selects Cannon at column 8, row 19 at three elixir.</p></noscript>
+        <div class="sandbox">
+          <div class="workspace-title"><h2>Battle snapshot</h2><span class="fixture-label">Synthetic scenario</span></div>
+          <section class="control-pane" aria-labelledby="controls-heading">
+            <h3 id="controls-heading">Scenario</h3>
+            <label class="input-label" for="scenario">Battle state</label>
+            <select id="scenario"><option value="bridge">Heavy bridge push</option><option value="air">Right-lane air pressure</option></select>
+            <p id="scenario-context" class="control-hint">A ground push crosses the left bridge.</p>
+            <div class="elixir-control">
+              <label class="range-label" for="elixir">Own elixir <output id="elixir-value" for="elixir">2 / 10</output></label>
+              <input id="elixir" type="range" min="0" max="10" step="1" value="2">
+              <div class="elixir-scale" aria-hidden="true"><span>0</span><span>5</span><span>10</span></div>
+              <button type="button" class="button primary step" id="advance">Gain 1 elixir <span aria-hidden="true">+</span></button>
+              <button type="button" class="reset-button" id="reset">Reset scenario</button>
+            </div>
+            <p class="control-hint" id="scenario-tip">Raise elixir to 3 to make Cannon affordable.</p>
+          </section>
+          <section class="board-pane" aria-labelledby="board-heading">
+            <div class="board-header"><h3 id="board-heading">Arena projection</h3><span>18 × 32</span></div>
+            <div class="board-tools" role="group" aria-label="Arena overlay">
+              <button id="placement-view" type="button" aria-pressed="true">Placement</button>
+              <button id="legal-view" type="button" aria-pressed="false">Legal tiles</button>
+            </div>
+            <div class="board-frame"><canvas id="arena" width="360" height="640" tabindex="0" role="img" aria-label="Illustrative battle grid" aria-describedby="board-description board-help"></canvas></div>
+            <div class="board-legend"><span><i class="legend-ally"></i> Ally</span><span><i class="legend-enemy"></i> Opponent</span><span><i class="legend-heat" id="legend-overlay"></i> <span id="legend-text">Placement</span></span></div>
+            <p id="board-description" class="visually-hidden">The left bridge is under pressure.</p>
+            <p id="board-help" class="visually-hidden">Point to a tile, or focus the board and use arrow keys to inspect it.</p>
+          </section>
+          <section class="decision-pane" aria-labelledby="decision-heading">
+            <h3 id="decision-heading">Policy output</h3>
+            <div class="decision-result" role="status" aria-live="polite">
+              <span class="micro">Selected action</span>
+              <strong id="chosen">Wait</strong><span id="reason">Cannon costs 3 elixir.</span>
+            </div>
+            <h4>Card probabilities</h4>
+            <div id="choices" class="choices" aria-label="Card probabilities and heatmap selection"></div>
+            <p id="heatmap-status" class="small heatmap-status" role="status" aria-live="polite">Select a card to inspect its placement.</p>
+            <div class="tile-readout" aria-label="Tile inspector">
+              <h4>Tile inspector</h4>
+              <p id="tile-detail" role="status" aria-live="off">Hover over a tile or use the arrow keys.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+      <section class="doc-section" id="progress">
+        <div class="section-bar"><h2>Training progression</h2><span class="fixture-label">Synthetic metrics</span></div>
+        <p>Illustrative win rates, validation loss and rollout returns show the intended dashboard presentation. PPO checkpoints are indexed by update and cumulative environment steps in real runs. The example uses epochs for the behavioral-cloning checkpoints. See the <a href="simulator.html#recorded">measured prototype results</a> for recorded training data.</p>
+        <div class="chart-panel">
+          <div class="chart-controls" aria-label="Training metric">
+            <button id="scripted-series" type="button" aria-pressed="true">Scripted baseline</button>
+            <button id="random-series" type="button" aria-pressed="false">Random baseline</button>
+            <button id="loss-series" type="button" aria-pressed="false">Imitation loss</button>
+            <button id="return-series" type="button" aria-pressed="false">PPO return</button>
+          </div>
+          <figure class="training-chart">
+            <canvas id="progress-chart" width="940" height="320" role="img" aria-label="Synthetic win rate progression" aria-describedby="chart-caption"></canvas>
+            <figcaption id="chart-caption">Scripted baseline fixture. Random initialization 11%, BC epoch 1 23%, BC epoch 4 38%, PPO update 20 54%, final checkpoint 65%.</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="doc-section" id="live">
+        <h2>How the live dashboard will differ</h2>
+        <p>The mock board represents the encoded arena. During judging, the browser can show a capture stream beside this overlay. Each displayed heatmap must come from the same frame and checkpoint as the probability list, and the action trace must distinguish a policy choice from a confirmed input.</p>
+        <p>Report capture-to-command p50 and p95 with model-forward latency, capture age, decision cadence, device, and sample count. Start measurement at capture and end at command issue. Log command acknowledgement separately to catch action dispatch or emulator lag.</p>
+      </section>
+        <nav class="chapter-pager" aria-label="Adjacent chapters"><a href="training.html"><small>Previous chapter</small><strong>Training & rewards</strong></a><a href="evaluation.html"><small>Next chapter</small><strong>Evaluation</strong></a></nav>
+        <footer class="site-footer"><span>Arena Lab</span><span>Clash of Commits · AI &amp; Machine Learning</span><a href="#overview">Overview</a></footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

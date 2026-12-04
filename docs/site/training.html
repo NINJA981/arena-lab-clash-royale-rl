@@ -1,0 +1,123 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A deadline-aware plan for behavioral cloning, critic warm-up, and on-policy reinforcement learning.">
+  <title>Training & rewards | Arena Lab</title>
+  <link rel="stylesheet" href="styles.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="crest" aria-hidden="true"><i></i></span><span>Arena Lab</span></a>
+    <span class="event">Clash of Commits</span>
+    <div class="top-actions">
+      <a class="event-link" href="#problem">Problem statement</a>
+      <a class="top-demo" href="demo.html">Decision lab <span aria-hidden="true">→</span></a>
+      <details class="mobile-nav"><summary>Chapters</summary><nav aria-label="Documentation"><div class="nav-group"><p>Guide</p><a href="index.html"><span class="nav-icon" aria-hidden="true">⌂</span>Overview</a>
+<a href="inputs.html"><span class="nav-icon" aria-hidden="true">◎</span>State &amp; perception</a>
+<a href="policy.html"><span class="nav-icon" aria-hidden="true">▦</span>Policy architecture</a>
+<a href="training.html" aria-current="page"><span class="nav-icon" aria-hidden="true">↗</span>Training &amp; rewards</a>
+<a href="team.html"><span class="nav-icon" aria-hidden="true">≡</span>Team engineering guide</a></div>
+<div class="nav-group"><p>Review</p><a href="simulator.html"><span class="nav-icon" aria-hidden="true">▣</span>Simulator and results</a>
+<a href="mechanics.html"><span class="nav-icon" aria-hidden="true">◈</span>Simulator mechanics</a>
+<a href="demo.html"><span class="nav-icon" aria-hidden="true">◇</span>Decision lab</a>
+<a href="evaluation.html"><span class="nav-icon" aria-hidden="true">▤</span>Evaluation</a></div></nav></details>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="rail">
+      <div class="rail-inner">
+        <nav aria-label="Documentation"><div class="nav-group"><p>Guide</p><a href="index.html"><span class="nav-icon" aria-hidden="true">⌂</span>Overview</a>
+<a href="inputs.html"><span class="nav-icon" aria-hidden="true">◎</span>State &amp; perception</a>
+<a href="policy.html"><span class="nav-icon" aria-hidden="true">▦</span>Policy architecture</a>
+<a href="training.html" aria-current="page"><span class="nav-icon" aria-hidden="true">↗</span>Training &amp; rewards</a>
+<a href="team.html"><span class="nav-icon" aria-hidden="true">≡</span>Team engineering guide</a></div>
+<div class="nav-group"><p>Review</p><a href="simulator.html"><span class="nav-icon" aria-hidden="true">▣</span>Simulator and results</a>
+<a href="mechanics.html"><span class="nav-icon" aria-hidden="true">◈</span>Simulator mechanics</a>
+<a href="demo.html"><span class="nav-icon" aria-hidden="true">◇</span>Decision lab</a>
+<a href="evaluation.html"><span class="nav-icon" aria-hidden="true">▤</span>Evaluation</a></div></nav>
+        <div class="rail-note"><span class="challenge-icon" aria-hidden="true">◆</span><div><strong>PS-AI-02</strong><span>AI &amp; Machine Learning</span></div></div>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <div class="content">
+        <header class="chapter-hero"><p class="breadcrumb"><a href="index.html">Docs</a><span aria-hidden="true">/</span>Training & rewards</p><h1>Training & rewards</h1><p>A deadline-aware plan for behavioral cloning, critic warm-up, and on-policy reinforcement learning.</p></header>
+        <div class="doc-layout">
+          <nav class="toc" aria-label="On this page"><p>On this page</p><a href="#implemented-run">Recorded PPO experiment</a><a href="#init">Random initialization</a><a href="#imitation">Behavioral cloning</a><a href="#ppo">PPO loop</a><a href="#reward">Rewards</a><a href="#schedule">24-hour build</a></nav>
+          <article class="reading">
+        
+      <section class="doc-section" id="implemented-run">
+  <div class="section-bar"><h2>Recorded PS-AI-02 PPO experiment</h2><span class="fixture-label">Measured · structured policy</span></div>
+  <p><code>train/train_ppo.py</code> implements a battle engine-based PPO trainer. This run used the structured entity-pooling policy described in the <a href="policy.html#current-phone">architecture chapter</a>. The captured dashboard on port 8765 separately runs scripted baselines.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Recorded structured PPO evaluation">
+    <table><thead><tr><th scope="col">Update</th><th scope="col">Simulator decisions</th><th scope="col">Wins vs random</th><th scope="col">Wins vs scripted</th></tr></thead>
+    <tbody><tr><th scope="row">0</th><td>0</td><td>9 / 32</td><td>0 / 32</td></tr>
+    <tr><th scope="row">10</th><td>81,856</td><td>9 / 32</td><td>0 / 32</td></tr>
+    <tr><th scope="row">20</th><td>163,710</td><td>10 / 32</td><td>0 / 32</td></tr>
+    <tr><th scope="row">30</th><td>245,560</td><td>10 / 32</td><td>—</td></tr></tbody></table>
+  </div>
+  <p>The interrupted run ended with a 10-of-32 evaluation against the random opponent and no scripted evaluation at update 30. Against the scripted opponent it won zero of 32 at each recorded evaluation. These samples establish the current evaluation boundary for this run.</p>
+  <p class="source-note">Source <code>./runs/exp3_interrupted/curve.csv</code>. The phone CNN and proposed shared-encoder CNN have separate input contracts.</p>
+</section>
+      <section class="doc-section" id="init">
+        <h2>Begin with blank weights</h2>
+        <p>This chapter specifies the proposed CNN training run. See <a href="simulator.html#recorded">recorded Transformer metrics</a> for the existing token policy track behavioral-cloning run.</p>
+        <p>Initialize the compact PyTorch policy and critic from a logged random seed, evaluate checkpoint zero, and save the initialization, configuration, vocabulary, data manifest and source revisions. Reuse code, simulators and labeled decisions. Every gameplay checkpoint shown to judges must descend from this new run.</p>
+        <p>The brief's “RLS” is treated here as <strong>reinforcement learning with PPO</strong> and self-play. The implementation plan uses a parallel sampler, a clipped PPO updater and a pool of frozen opponents.</p>
+      </section>
+      <section class="doc-section" id="imitation">
+        <h2>Behavioral cloning</h2>
+        <p>Collect player-perspective decisions from replays or recordings with known decks. A scripted teacher inside the simulator can fill gaps. For each sample store the last observation before the command, hand slot, placement tile, phase, legal mask, match ID and source. Build wait samples from decision windows with no verified command and preserve the natural wait distribution in validation.</p>
+        <p>Group splits by match and source session before balancing. Exclude rows with unresolved action time, unknown card identity, target/codec disagreement or invalid masks. Train cross-entropy over legal flattened actions and report wait precision/recall, slot accuracy on plays, exact tile and within-two-tiles accuracy, and rejected row counts.</p>
+        <p>Weight or subsample easy waits only in training. Keep support for late-game states, both lanes, and rare defensive placements. Run a short simulator evaluation every epoch so a lower imitation loss can be checked against actual match behavior.</p>
+      </section>
+      <section class="doc-section" id="ppo">
+        <h2>PPO with generalized advantage estimation</h2>
+        <ol>
+          <li>Start from the newly cloned actor. Freeze the policy and encoder briefly while fitting the critic to rollout returns. Retain checkpoint zero and the BC checkpoint for comparison.</li>
+          <li>Step vectorized simulator matches. Save the observation, action, exact rollout mask, behavior log probability, reward, value and termination flags. Sample opponents from scripted, legal-random and prior frozen checkpoints.</li>
+          <li>Compute temporal-difference residuals and GAE backwards through each rollout. Bootstrap time cuts from the final observation, break traces at episode boundaries, and assign zero continuation value to true terminals. Quarantine simulator faults.</li>
+          <li>Update using clipped probability ratios, critic regression and entropy. Reapply the stored masks and normalize advantages within the update. Track approximate KL, clip fraction, play count, illegal actions and evaluation win rate.</li>
+          <li>Save checkpoints, optimizer state and opponent-pool metadata. Promote based on fixed-seed validation, then use the held-out test suite for the final comparison.</li>
+        </ol>
+        <pre><code>δₜ = rₜ + γ · V(nextₜ) · bootstrapₜ − V(sₜ)
+Aₜ = δₜ + γλ · continue_traceₜ · Aₜ₊₁
+ρₜ = exp(log π_new(aₜ | sₜ, maskₜ) − log π_old(aₜ | sₜ, maskₜ))
+L = −mean(min(ρₜ Aₜ, clip(ρₜ, 1−ε, 1+ε) Aₜ))
+    + c_value · MSE(V, returns) − c_entropy · entropy(π_new)</code></pre>
+        <p>Start with Adam at <code>3e-4</code>, <code>γ=0.99</code>, <code>λ=0.95</code>, and clip <code>ε=0.2</code>. Use an initial four update epochs per rollout and log a target KL of <code>0.02</code> if enabled. These are experiment starting points. <a href="#">PPO paper</a> · <a href="#">GAE paper</a></p>
+      </section>
+      <section class="doc-section" id="reward">
+        <h2>Reward design</h2>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Proposed reward weights">
+          <table><thead><tr><th scope="col">Component</th><th scope="col">Proposed starting reward</th><th scope="col">Evidence</th></tr></thead><tbody>
+            <tr><th scope="row">Terminal result</th><td>+10 win, −10 loss, 0 draw</td><td>Completed adjudicated result</td></tr>
+            <tr><th scope="row">Tower HP change</th><td>+2 × (enemy HP fractions lost − own HP fractions lost)</td><td>Per-step deltas over six towers</td></tr>
+            <tr><th scope="row">Crown change</th><td>+1 × (crowns earned − crowns conceded)</td><td>Per-step score delta</td></tr>
+            <tr><th scope="row">Elixir trade</th><td>Weight zero in the first run</td><td>Optional ablation for defensively efficient plays</td></tr>
+          </tbody></table>
+        </div>
+        <p>battle engine exposes match-result reward. The trainer should scale it once and add optional shaping terms from tracked deltas. Compare terminal-only versus shaped reward using the same wall-clock budget and evaluation opponents. Inspect logs for repeated cheap plays, idle loops and farming damage while losing the match.</p>
+      </section>
+      <section class="doc-section" id="schedule">
+        <h2>24-hour build sequence</h2>
+        <ol>
+          <li><strong>Hours 0–4.</strong> Fix the deck, observe both sources, prove mask and coordinate parity, and save a random checkpoint.</li>
+          <li><strong>Hours 4–9.</strong> Collect and audit replay or teacher rows, train the clone and compare with masked-random and scripted baselines.</li>
+          <li><strong>Hours 9–18.</strong> Warm the critic and run PPO with opponent mixing. Save periodic model and metrics snapshots. Reserve time for one controlled ablation.</li>
+          <li><strong>Hours 18–24.</strong> Run held-out tests, validate the emulator bridge, capture the live demo and archive the chosen checkpoint with the judging bundle.</li>
+        </ol>
+        <p class="source-note">Workspace references <code>sim/</code>, <code>train/train_ppo.py</code>, <code>train/train_ppo_tokens.py</code>, <code>train/train_ppo.py</code>.</p>
+      </section>
+        <nav class="chapter-pager" aria-label="Adjacent chapters"><a href="policy.html"><small>Previous chapter</small><strong>Policy architecture</strong></a><a href="demo.html"><small>Next chapter</small><strong>Decision lab</strong></a></nav>
+          </article>
+        </div>
+        <footer class="site-footer"><span>Arena Lab</span><span>Clash of Commits · AI &amp; Machine Learning</span><a href="#overview">Overview</a></footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
