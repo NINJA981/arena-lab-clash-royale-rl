@@ -1,6 +1,0 @@
-torch==2.10.0
-numpy==2.4.4
-royalegym==0.1.35
-royalesim==0.1.66
-fastapi>=0.115,<1
-uvicorn>=0.30,<1

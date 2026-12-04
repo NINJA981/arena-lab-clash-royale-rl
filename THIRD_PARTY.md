@@ -1,12 +1,13 @@
 # Third-party components
 
-| Component | Used by | How | Licence |
+| Component | How it is used | Shipped here? | Licence |
 |---|---|---|---|
-| Open-source Clash Royale clone (simulator + its built-in scripted bot) | `agents/cr-agent` | Training/eval environment and imitation teacher. Used **unmodified**, not shipped; fetched by `npm run setup:sim -- <url>` (pinned commit `23b483e5`) | upstream's |
-| Hasty-CR (`tools/league/model.py`) | `agents/cr-agent` | Architecture **ideas** only (token board, card pointer + wait logit, 18×32 tile head). No code or weights | MIT |
-| RoyaleSim 0.1.66 / RoyaleGym 0.1.35 | `agents/royale-lab` | Simulator, installed from PyPI | upstream's |
-| ClashRoyaleBuildABot | `agents/royale-lab/vendor/` | Screen perception (detectors) for the live path; not a gameplay policy | MIT (see its `LICENSE.md`) |
-| Private Java battle engine | `agents/arena-lab` | Simulator; not distributed (`ARENA_ENGINE_INSTALL`, `ARENA_TABLES`) | team-internal |
-| PyTorch, NumPy, OpenCV, Streamlit, scrcpy, adb | all | Libraries and tools | their own |
+| [Tamoura/clash-royale-clone](https://github.com/Tamoura/clash-royale-clone) at commit `23b483e5c21b4473c32e2a4bbeaca3201c32b18a` (simulator + its built-in scripted bot) | Training and evaluation environment, and the imitation teacher. Used **unmodified**; `sim/server.ts` (ours) drives it | No. `scripts/setup_sim.sh` fetches it into `vendor/sim/` | The upstream repository has no licence file; we only fetch and run it, never redistribute it |
+| [hastylmao/Hasty-CR](https://github.com/hastylmao/Hasty-CR) (`tools/league/model.py`) | Architecture **ideas** only: board-as-tokens, card pointer + wait logit, 18×32 tile head, detached value head | No code or weights | MIT |
+| PyTorch, NumPy, pandas, Matplotlib, Streamlit, Altair, OpenCV, Pillow, adbutils, PyAV | Libraries (pinned in `requirements.txt`) | Installed with pip | Their own |
+| tsx | Runs the TypeScript simulator bridge | Installed with npm (`package-lock.json`) | MIT |
+| scrcpy, adb | Phone screen capture and taps during live play | Installed by the user | Apache-2.0 |
 
-No pre-trained gameplay or policy weights are used by any agent. Every policy is trained from random initialisation in this project.
+No pre-trained gameplay or policy weights are used. The policy is trained from random initialisation in
+this project; the two shipped checkpoints (`checkpoints/bc/final.pt`, `checkpoints/ppo/final.pt`) are its
+own, with SHA-256 hashes in [`training_evidence/manifest.json`](training_evidence/manifest.json).

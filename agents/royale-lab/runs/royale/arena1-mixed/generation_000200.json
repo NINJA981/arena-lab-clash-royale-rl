@@ -1,9 +1,0 @@
-{
-  "generation": 200,
-  "steps": 409600,
-  "file": "generation_000200.pt",
-  "bytes": 49673995,
-  "sha256": "4801defd68ce5d0ec99ff2064946373036c695c6fdd7fcf3c0a398f902ba5e62",
-  "saved_utc": "2026-12-04T13:56:03.484603+00:00",
-  "win_rate": 0.42
-}

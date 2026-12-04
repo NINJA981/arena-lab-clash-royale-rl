@@ -1,8 +1,0 @@
-torch>=2.2
-numpy>=1.26
-opencv-python>=4.8
-pillow>=10.0
-adbutils>=2.0
-pandas>=2.0
-matplotlib>=3.8
-pytest>=8.0
