@@ -5,7 +5,7 @@ This monorepo embeds two complete training stacks used for PS-AI-02. Prefer the 
 | Track | Path | Engine / obs | Policy | Dashboard |
 |---|---|---|---|---|
 | **Royale Lab** | [`royale-lab/`](royale-lab/) | RoyaleSim via RoyaleGym; fair spatial+vector features (~13k floats) | `ArenaPolicy` MLP actor–critic (~4.06M params), PPO generations | `python -m arena_lab.server` → `http://127.0.0.1:8765` |
-| **CR Agent** | [`cr-agent/`](cr-agent/) | Headless Node battle workers + Python env; 399-float entity tokens | Board-as-tokens Transformer (~0.85M), BC then PPO | Streamlit + local tooling under `dashboard/`, `live/` |
+| **CR Agent** | [`cr-agent/`](cr-agent/) | Headless Node battle workers + Python env; 399-float entity tokens | Board-as-tokens Transformer (~0.85M), BC then PPO; live phone perception + evidence pack | Streamlit live video dashboard under `dashboard/`, `live/`; pitch + `training_evidence/` |
 
 ## Quick start — Royale Lab
 

@@ -23,7 +23,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 SERVER = ROOT / "sim" / "server.ts"
-TSX = ROOT / "node_modules" / ".bin" / ("tsx.cmd" if os.name == "nt" else "tsx")
+TSX = ROOT / "node_modules" / ".bin" / "tsx"
 
 OBS_DIM = 399
 N_ACTIONS = 2305

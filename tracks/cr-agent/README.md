@@ -8,25 +8,28 @@ No pre-trained gameplay or policy weights are used anywhere.
 > **Use only Training Camp or Friendly Battles, on a secondary account.** Automating the game
 > can break Supercell's Terms of Service.
 
-## Results so far
+## Results
 
-Each eval is 200 fixed-seed games against the simulator's built-in bot, with the same deck on both sides. At 200 games a win rate is accurate to about ±3.5 points.
+Measured on 1,000 fresh-seed games per row against the simulator's built-in bot (seeds never used in training). At 1,000 games a win rate is accurate to about ±1.6 points.
 
-| Policy | Win rate vs bot |
-|---|---|
-| Random legal actions | 0% (0/200) |
-| Model at random init (epoch 0) | 0% |
-| Teacher: the built-in bot mirrored onto our side | 44.5% |
-| After imitation, epoch 1 → 4 | 46.0% → **50.0%** |
-| After PPO | see `runs/metrics.jsonl` (training in progress) |
+| Policy | Win rate, same deck as the bot | Win rate, bot gets a random deck |
+|---|---|---|
+| Random legal actions | 0% (0/200) | not measured |
+| Model at random init | 0% (0/200) | not measured |
+| Imitation of the built-in bot (epoch 4) | 46.7% | 61.7% |
+| + PPO vs bot, then self-play (final, epoch 14) | **51.7%** | **66.9%** |
+| PPO epoch 12 | 56.0% | 64.0% |
 
-Speed: about 120 headless games per second on an Apple M5, with 8 Node workers.
+For reference, the built-in bot mirrored onto our side wins 44.5% (same deck, 200 games).
+The per-epoch curve in `runs/metrics.jsonl` uses 200 fixed seeds per epoch, so single epochs swing by several points (PPO epochs ranged from 37% to 61.5%).
+
+Speed: about 120 headless games per second on an Apple M5 with 8 Node workers; a PPO epoch takes about 80 seconds.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `vendor/tamoura/` | Simulator, **unmodified** clone of [Tamoura/clash-royale-clone]([local dependency]) (no license, used as-is for research; all credit to its author) |
+| `vendor/sim/` | Simulator: a third-party open-source Clash Royale clone, used **unmodified**. We did not write it and it is not included in this repo (see Quick start). |
 | `sim/server.ts` | JSON-lines server running N parallel battles (run via `tsx`) |
 | `sim/env.py` | Vectorized Python env (multi-process Node workers) |
 | `agent/model.py` | Board-as-tokens transformer policy (d=128, 3 layers, 4 heads) |
@@ -41,7 +44,7 @@ Speed: about 120 headless games per second on an Apple M5, with 8 Node workers.
 ```bash
 python3 -m venv .venv && .venv/bin/pip install torch numpy opencv-python pillow adbutils ultralytics streamlit pytest
 npm install                                 # tsx for the sim server
-(cd vendor/tamoura && npm ci)
+npm run setup:sim -- <simulator-git-url>    # clone the third-party simulator into vendor/sim
 .venv/bin/python -m pytest -q tests
 .venv/bin/python -m sim.bench_random        # random policy vs bot (expect ~0% wins)
 .venv/bin/python -m agent.train_bc          # 20k teacher games -> BC policy
@@ -80,10 +83,28 @@ play/wait vs card decoding. No code or weights from it are used.
 - **Elixir**: purple-pixel fraction along the calibrated bar.
 - **Hand**: template matching against crops you capture once (`live/capture_templates.py`).
 - **Next card**: inferred from your 8-card deck and the play cycle.
-- **Units**: a **YOLOv8n detector**, trained on a Roboflow Clash Royale dataset (`live/train_yolo.py`).
-  - This is a **perception model** (pixels → boxes). It makes no decisions.
-  - By default it starts from Ultralytics' COCO-pretrained `yolov8n.pt` (generic object detection). `--init scratch` trains it from random weights instead.
-- **Tower HP**: rough, from the width of the coloured health bar.
+- **Enemy troops**: positions are read from the crimson level badge above each enemy troop (`detect_badges`, a colour rule, not a trained model). This gives positions only, not troop types, and our own troops are not seen.
+- **No trained detector yet**: `live/train_yolo.py` can train an optional YOLOv8n screen detector on a Roboflow dataset (starting from Ultralytics' COCO weights, or from random weights with `--init scratch`). It has not been run, and no detector weights exist in this project. It would be a perception model (pixels → boxes) and would make no decisions.
+- **Tower HP**: rough, from the width of the coloured health bar. A destroyed princess tower is detected when its roof colour disappears.
+
+### On the phone so far
+
+Four matches, all against the game's own trainers (tutorial and Training Camp):
+
+| Match | What the agent could see | Result |
+|---|---|---|
+| Tutorial | elixir, hand, towers | Won 3–0 |
+| Training Camp | elixir, hand, towers | Lost 1–2 (overtime) |
+| Training Camp | elixir, hand, towers | Lost 0–3 |
+| Training Camp | + enemy troop positions | Won 3–1 (overtime) |
+
+In the 0–3 loss, 15 of its 17 plays were attacks at one bridge and none were defensive. With enemy positions visible, 9 of 29 plays were defensive. One match after the change is not proof.
+
+Two later Training Camp matches, with the elixir-reserve guard described below: won 2–0 (guard switched on partway through) and lost 0–1.
+
+### Elixir-reserve guard (a hand-written rule, not learned)
+
+The policy copies the simulator bot's habit of answering every enemy on its side the moment it can afford a card. On the phone that left it with under 1 elixir after 22 of 29 plays, so it had nothing when a real push arrived. `live/play.py --reserve 3` (set in `config/launcher.json`, `0` turns it off) keeps 3 elixir back unless an enemy is near our towers, four or more enemies are on our side, or elixir is nearly full. In one full match with it on, plays that left under 1 elixir fell to 14 of 27 and time spent broke while enemies were visible fell from 98 s to 59 s, but it also attacked less (one Giant in the whole match, no damage to enemy towers) and lost that match 0–1. It is therefore **off by default**. The real fix is retraining.
 
 Use the deck the agent trained with, so the sim matches the real game:
 **Knight, Archers, Giant, Fireball, Musketeer, Mini P.E.K.K.A, Baby Dragon, Arrows.**
