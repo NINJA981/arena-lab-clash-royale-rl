@@ -1,0 +1,19 @@
+{
+  "status": "completed",
+  "run": "royale-20261204130607",
+  "generation": 200,
+  "total": 200,
+  "steps": 204800,
+  "episodes": 599,
+  "win_rate": 0.39,
+  "sps": 1377.0264303872375,
+  "parameters": 4058626,
+  "engine_version": "0.1.66",
+  "last_saved": 200,
+  "message": "Generation 200 saved.",
+  "rollout_step": 69,
+  "mean_return": -0.14873732745186255,
+  "policy_loss": -0.005065411503892392,
+  "value_loss": 0.01288568414747715,
+  "entropy": 0.3208959084004164
+}

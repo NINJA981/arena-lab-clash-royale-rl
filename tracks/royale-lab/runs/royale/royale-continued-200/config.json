@@ -1,0 +1,15 @@
+{
+  "name": "royale-continued-200",
+  "total": 200,
+  "envs": 8,
+  "rollout": 128,
+  "seed": 42,
+  "save_every": 20,
+  "pace": 0.0,
+  "reward": "shaped",
+  "opponent": "scripted",
+  "parent": {
+    "run": "royale-first-run",
+    "generation": 30
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "royale-20261204130607",
+  "total": 200,
+  "envs": 8,
+  "rollout": 128,
+  "seed": 42,
+  "save_every": 5,
+  "pace": 0.0,
+  "reward": "shaped",
+  "opponent": "scripted"
+}

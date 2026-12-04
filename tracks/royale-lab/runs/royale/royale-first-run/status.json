@@ -1,0 +1,19 @@
+{
+  "status": "completed",
+  "run": "royale-first-run",
+  "generation": 30,
+  "total": 30,
+  "steps": 30720,
+  "episodes": 83,
+  "win_rate": 0.26506024096385544,
+  "sps": 1433.4174775245153,
+  "parameters": 4058626,
+  "engine_version": "0.1.66",
+  "last_saved": 30,
+  "message": "Generation 30 saved.",
+  "rollout_step": 76,
+  "mean_return": -0.45437834061544974,
+  "policy_loss": -0.008453662157990038,
+  "value_loss": 0.002367525579757057,
+  "entropy": 0.4413227830082178
+}

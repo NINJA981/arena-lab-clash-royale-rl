@@ -29,21 +29,28 @@ Score a change (or the whole repo) with these weighted criteria. A change that i
 ## Repository map (edit in place)
 
 ```
-agent/           # policy networks (phone CNN, token transformer)
-train/           # BC, PPO, distill entrypoints
-sim/             # parallel battles + live dashboard (port 8765)
-bridge/          # GameView ↔ obs ↔ Play contracts and demos
-live/            # device / Training Camp path
-models/          # shipped checkpoints + curves (source of truth for demos)
-docs/site/       # technical website (Decision Lab, team guide, mechanics)
-docs/dashboard/  # static mirror of the simulator UI
-reports/         # judge + engineering briefs
-runs/            # fresh experiment outputs (gitignored except samples)
-data/fixtures/   # frozen boards + masks for regression
-AGENTS.md        # this file
-PROBLEM.md       # challenge statement
-README.md        # human + agent entrypoint
+tracks/royale-lab/   # full RoyaleSim PPO lab (integrated)
+tracks/cr-agent/     # full token-Transformer BC/PPO lab (integrated)
+tracks/README.md     # track map + quick starts
+agent/               # curated policy mirrors (phone CNN, token transformer)
+train/               # curated BC, PPO, distill entrypoints
+sim/                 # curated parallel battles + dashboard (port 8765)
+bridge/              # GameView ↔ obs ↔ Play contracts and demos
+live/                # device / Training Camp path
+models/              # curated shipped checkpoints + curves
+docs/site/           # technical website (Decision Lab, team guide, mechanics)
+docs/dashboard/      # static mirror of the simulator UI
+reports/             # judge + engineering briefs
+runs/                # fresh experiment outputs (gitignored except samples)
+data/fixtures/       # frozen boards + masks for regression
+AGENTS.md            # this file
+PROBLEM.md           # challenge statement
+README.md            # human + agent entrypoint
 ```
+
+### Track isolation rule
+
+Never load `tracks/royale-lab` checkpoints into `tracks/cr-agent` models (or the reverse). Observation dims, action masking details, and engine semantics differ. Cite one track per metric table.
 
 ## Evolution rules for coding agents
 

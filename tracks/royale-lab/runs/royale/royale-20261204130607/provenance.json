@@ -1,0 +1,19 @@
+{
+  "initialized_from": "random_weights",
+  "seed": 42,
+  "parameters": 4058626,
+  "torch": "2.10.0",
+  "royalesim": "0.1.66",
+  "royalegym": "0.1.35",
+  "created_utc": "2026-12-04T13:06:22.471990+00:00",
+  "code_sha256": {
+    "server.py": "35a768746e8acaf34dde92da81cb2c62558ca15afe4577ebc7bea08eaa7e1025",
+    "evaluation.py": "a7d293fd0791462aaa2e6992027747591608fb6140fd0d328bb55e8457d55aa8",
+    "policy.py": "fbea75dc0f3a486a13021e75d7c00f7333e15bddc3cbfdc79bf3c6191b2594a6",
+    "__init__.py": "fbe5daef5a99427e02a3b0085fbd8ea2d85732b1dfa8de24f297a6809c2dcddd",
+    "storage.py": "4d787fb5942ca38ccd4bae3210e42be140fcc8860fc4fe6ffd7ff787781f2254",
+    "live.py": "b64da3b63a3dd3d67ce637d5a88da42d3cc97687e005bf86dcf34b42e61ceaae",
+    "environment.py": "963923028892cf7c1b384e56b6440a1af895dbb70fd893752b4e6e8c7e7d4219",
+    "trainer.py": "b40ac7cbecc9f1b2867c9797c4f50faa0d7c7b08454a7759d490bd001baf4184"
+  }
+}

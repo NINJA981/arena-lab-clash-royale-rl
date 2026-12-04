@@ -33,3 +33,10 @@ bridge/decisions.jsonl
 
 # Node (if added later)
 node_modules/
+
+# Track local envs / caches (source trees are committed; installs are not)
+tracks/**/.venv/
+tracks/**/node_modules/
+tracks/**/__pycache__/
+tracks/**/.pytest_cache/
+tracks/cr-agent/tmp/

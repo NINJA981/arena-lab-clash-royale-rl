@@ -1,0 +1,40 @@
+{"t": 1796393911.310433, "time": "19:48:31", "event": "session start", "serial": "RZCX904D1QV", "checkpoint": "runs/royale/arena1-mixed-cont/generation_000800.pt", "dry_run": false, "auto_camp": true}
+{"t": 1796393912.171526, "time": "19:48:32", "event": "match start", "match": 1, "folder": "match_001"}
+{"t": 1796393922.088799, "time": "19:48:42", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796393924.227702, "time": "19:48:44", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796393980.334207, "time": "19:49:40", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796393982.474298, "time": "19:49:42", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796393995.192929, "time": "19:49:55", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796393997.318558, "time": "19:49:57", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394004.913496, "time": "19:50:04", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394007.0579278, "time": "19:50:07", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394014.5718982, "time": "19:50:14", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394016.7216132, "time": "19:50:16", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394030.817693, "time": "19:50:30", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394032.939428, "time": "19:50:32", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394040.373311, "time": "19:50:40", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394042.45955, "time": "19:50:42", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394049.6908958, "time": "19:50:49", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394051.821904, "time": "19:50:51", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394059.322295, "time": "19:50:59", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394061.4467971, "time": "19:51:01", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394069.047348, "time": "19:51:09", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394071.187773, "time": "19:51:11", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394078.908318, "time": "19:51:18", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394081.048621, "time": "19:51:21", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394088.662902, "time": "19:51:28", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394090.775771, "time": "19:51:30", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394098.402845, "time": "19:51:38", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394100.5662332, "time": "19:51:40", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394108.333418, "time": "19:51:48", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394110.425666, "time": "19:51:50", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394118.20116, "time": "19:51:58", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394120.322264, "time": "19:52:00", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394127.963524, "time": "19:52:07", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394130.09951, "time": "19:52:10", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394137.565391, "time": "19:52:17", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394139.664236, "time": "19:52:19", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394147.304648, "time": "19:52:27", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394149.412683, "time": "19:52:29", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394154.3268921, "time": "19:52:34", "event": "match end", "match": "match_001", "outcome": -1, "crowns": [0, 1], "decisions": 13, "frames": 36}
+{"t": 1796394154.327168, "time": "19:52:34", "event": "session stop"}

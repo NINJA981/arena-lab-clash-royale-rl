@@ -1,0 +1,40 @@
+{
+  "status": "completed",
+  "completed": 40,
+  "total": 40,
+  "results": [
+    {
+      "policy": "random",
+      "games": 20,
+      "wins": 9,
+      "losses": 11,
+      "draws": 0,
+      "win_rate": 0.45,
+      "wilson95": [
+        0.25819502085709295,
+        0.6579179916924003
+      ],
+      "inference_ms_mean": null,
+      "inference_ms_p95": null
+    },
+    {
+      "policy": "trained",
+      "games": 20,
+      "wins": 8,
+      "losses": 12,
+      "draws": 0,
+      "win_rate": 0.4,
+      "wilson95": [
+        0.21880396741419272,
+        0.613422057684794
+      ],
+      "inference_ms_mean": 0.2882983019600483,
+      "inference_ms_p95": 0.3464165434706956
+    }
+  ],
+  "seed": 1000000,
+  "checkpoint": "generation_000030.pt",
+  "opponent": "scripted",
+  "action_selection": "sampled; identical to training",
+  "scope": "Fixed starter deck, blue seat, alternating lane-push direction; simulator only."
+}

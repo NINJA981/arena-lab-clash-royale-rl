@@ -1,0 +1,15 @@
+{"t": 1796394164.1043332, "time": "19:52:44", "event": "session start", "serial": "RZCX904D1QV", "checkpoint": "runs/royale/arena1-mixed-cont/generation_000800.pt", "dry_run": false, "auto_camp": true}
+{"t": 1796394171.0707011, "time": "19:52:51", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394173.1743581, "time": "19:52:53", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394181.088657, "time": "19:53:01", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394183.203753, "time": "19:53:03", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394191.2407732, "time": "19:53:11", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394193.351451, "time": "19:53:13", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394201.585184, "time": "19:53:21", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394203.694439, "time": "19:53:23", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394207.0017369, "time": "19:53:27", "event": "tap", "why": "start training match", "px": [486, 762]}
+{"t": 1796394211.469525, "time": "19:53:31", "event": "tap", "why": "menu", "px": [657, 183]}
+{"t": 1796394213.573953, "time": "19:53:33", "event": "tap", "why": "Training Camp", "px": [441, 454]}
+{"t": 1796394220.176975, "time": "19:53:40", "event": "match start", "match": 1, "folder": "match_001"}
+{"t": 1796394328.760146, "time": "19:55:28", "event": "match end", "match": "match_001", "outcome": -1, "crowns": [0, 1], "decisions": 20, "frames": 54}
+{"t": 1796394328.760334, "time": "19:55:28", "event": "session stop"}

@@ -4,6 +4,11 @@
 
 Arena Lab is a single repository that contains the policy networks, training loops, parallel battle simulator dashboard, observation/action contracts, shipped checkpoints, judge-facing reports, and the technical website used to explain every decision the agent makes.
 
+It also embeds two full training stacks under [`tracks/`](tracks/):
+
+- **`tracks/royale-lab/`** — RoyaleSim/RoyaleGym PPO control room (~4.06M MLP), generation checkpoints, phone bridge
+- **`tracks/cr-agent/`** — entity-token Transformer with BC→PPO, headless sim workers, live tooling
+
 > Use **Training Camp** or **Friendly Battles** only. Automating competitive matchmaking can violate the game’s Terms of Service.
 
 ---
@@ -26,12 +31,15 @@ Agents evolving this repository should treat [`AGENTS.md`](AGENTS.md) as the sco
 
 | Path | Responsibility |
 |---|---|
-| [`agent/`](agent/) | Policy implementations: phone CNN (`model.py`) and board-as-tokens Transformer (`transformer/model.py`) |
-| [`train/`](train/) | Behavioral cloning, PPO, and distillation entrypoints |
-| [`sim/`](sim/) | Parallel battle runner + Arena Lab dashboard (`server.py`, `ui/`) |
+| [`tracks/royale-lab/`](tracks/royale-lab/) | **Integrated full stack** — RoyaleSim PPO lab, FastAPI dashboard, live phone path |
+| [`tracks/cr-agent/`](tracks/cr-agent/) | **Integrated full stack** — token Transformer BC/PPO, sim bridge, live tooling |
+| [`tracks/README.md`](tracks/README.md) | How the two tracks relate; per-track quick starts |
+| [`agent/`](agent/) | Curated policy implementations: phone CNN + token Transformer mirrors |
+| [`train/`](train/) | Curated BC / PPO / distill entrypoints |
+| [`sim/`](sim/) | Curated parallel battle runner + Arena Lab dashboard (`server.py`, `ui/`) |
 | [`bridge/`](bridge/) | `GameView` ↔ observation ↔ `Play` contracts; sim-as-device demos |
-| [`live/`](live/) | Device / Training Camp path |
-| [`models/`](models/) | Shipped checkpoints, curves, and metadata (demo source of truth) |
+| [`live/`](live/) | Device / Training Camp path notes |
+| [`models/`](models/) | Shipped curated checkpoints, curves, and metadata |
 | [`docs/site/`](docs/site/) | Technical website (overview, policy, training, team guide, Decision Lab) |
 | [`docs/dashboard/`](docs/dashboard/) | Static mirror of the simulator UI |
 | [`reports/`](reports/) | Judge brief + engineering brief |
