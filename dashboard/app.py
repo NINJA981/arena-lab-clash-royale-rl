@@ -108,12 +108,21 @@ def render_final_results() -> None:
     random_row = res[res["Opponent"] == data.OPPONENT_LABEL["random"]]
     bot_row = res[res["Opponent"] == data.OPPONENT_LABEL["bot"]]
     c1, c2, c3 = st.columns(3)
+    # The "untrained" line is a reference value, not a change, so it is shown without an up/down
+    # arrow or a red/green colour (delta_color="off").
     if not random_row.empty:
         r = random_row.iloc[0]
-        c1.metric("vs random bot", f"{r['Final model']:.1%}", f"untrained: {r['Untrained (epoch 0)']:.1%}")
+        c1.metric(
+            "vs random bot", f"{r['Final model']:.1%}", f"untrained: {r['Untrained (epoch 0)']:.1%}", delta_color="off"
+        )
     if not bot_row.empty:
         r = bot_row.iloc[0]
-        c2.metric("vs scripted bot", f"{r['Final model']:.1%}", f"untrained: {r['Untrained (epoch 0)']:.1%}")
+        c2.metric(
+            "vs scripted bot",
+            f"{r['Final model']:.1%}",
+            f"untrained: {r['Untrained (epoch 0)']:.1%}",
+            delta_color="off",
+        )
     latency = data.read_json(data.LATENCY)
     if latency:
         c3.metric("Decision time (1 CPU thread)", f"{latency['ms_mean']:.2f} ms", f"p95 {latency['ms_p95']:.2f} ms")
