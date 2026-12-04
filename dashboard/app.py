@@ -2,6 +2,9 @@
 
     streamlit run dashboard/app.py        # http://127.0.0.1:8501
 
+Run it from the repository root so Streamlit picks up .streamlit/config.toml (localhost only,
+headless, no usage statistics).
+
 Reads runs/metrics.jsonl (training), runs/eval_baselines*.json (held-out results) and, while the
 agent is playing on a phone, runs/live_state.json and runs/live.jsonl. Every chart has a table or a
 sentence next to it with the same information, so nothing depends on seeing colour or the chart.
