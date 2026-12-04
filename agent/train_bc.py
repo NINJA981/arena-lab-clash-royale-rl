@@ -9,6 +9,7 @@
 
     python -m agent.train_bc --games 20000 --epochs 8
 """
+
 from __future__ import annotations
 
 import argparse
@@ -20,20 +21,29 @@ import torch
 import torch.nn.functional as F
 
 from agent.common import CKPT, ROOT, evaluate, log_metrics, save_ckpt
-from agent.model import N_ACTIONS, TILES, Policy, device, param_count, split_mask
+from agent.model import COLS, N_ACTIONS, TILES, Policy, device, param_count
 from sim.env import CREnv
 
 DATA = ROOT / "data"
+DECK_SEED_BASE = 50_000_000  # teacher-game seeds: deck 1 uses 50M.., deck 2 uses 100M..
+GRAD_CLIP_NORM = 1.0
+MAX_VAL_SAMPLES = 20_000
+VAL_BATCH = 4096
 
 
-def generate(games: int, keep_wait: float, envs: int, workers: int, out: Path):
+def generate(games: int, keep_wait: float, envs: int, workers: int, out: Path) -> dict[str, np.ndarray]:
+    """Record teacher (mirrored built-in bot) games: obs, packed legal mask, action and sample weight.
+
+    Every card play is kept; wait steps are subsampled with probability `keep_wait` and up-weighted
+    by 1/keep_wait so the imitation loss stays unbiased.
+    """
     rng = np.random.default_rng(0)
     obs_l, mask_l, act_l, w_l = [], [], [], []
     done_games, t0 = 0, time.time()
     for deck, g in (("default", games // 2), ("random", games - games // 2)):
         n = min(envs, g)
         with CREnv(n, workers, enemy_deck=deck, teacher=True) as env:
-            obs, mask = env.reset(seeds=[(1 if deck == "default" else 2) * 50_000_000 + i for i in range(n)])
+            obs, mask = env.reset(seeds=[(1 if deck == "default" else 2) * DECK_SEED_BASE + i for i in range(n)])
             finished = 0
             while finished < g:
                 t = env.teacher.copy()
@@ -46,17 +56,26 @@ def generate(games: int, keep_wait: float, envs: int, workers: int, out: Path):
                 obs, mask, _, done, _ = env.step(t)
                 finished += int(done.sum())
             done_games += finished
-            print(f"  [{deck}] {finished} games, {time.time()-t0:.0f}s", flush=True)
-    data = dict(
-        obs=np.concatenate(obs_l), mask=np.concatenate(mask_l), act=np.concatenate(act_l), w=np.concatenate(w_l)
-    )
+            print(f"  [{deck}] {finished} games, {time.time() - t0:.0f}s", flush=True)
+    data = {
+        "obs": np.concatenate(obs_l),
+        "mask": np.concatenate(mask_l),
+        "act": np.concatenate(act_l),
+        "w": np.concatenate(w_l),
+    }
     out.parent.mkdir(exist_ok=True)
     np.savez(out, **data)
-    print(f"dataset: {len(data['act']):,} samples ({(data['act']>0).sum():,} plays) from {done_games} games -> {out}")
+    print(f"dataset: {len(data['act']):,} samples ({(data['act'] > 0).sum():,} plays) from {done_games} games -> {out}")
     return data
 
 
-def bc_loss(policy, obs, mask, act, w):
+def bc_loss(
+    policy: Policy, obs: torch.Tensor, mask: torch.Tensor, act: torch.Tensor, w: torch.Tensor
+) -> tuple[torch.Tensor, float, float, dict[str, float]]:
+    """Weighted cross-entropy on the decision head plus cross-entropy on the tile head for play rows.
+
+    Returns (total loss, gate loss, tile loss, accuracy stats).
+    """
     gate, _, ctx = policy(obs, mask)
     play = act > 0
     slot = torch.where(play, (act - 1) // TILES, torch.zeros_like(act))
@@ -71,14 +90,15 @@ def bc_loss(policy, obs, mask, act, w):
         tile_t = tile[play]
         loss_tile = F.cross_entropy(tl.float(), tile_t)
         pred = tl.argmax(1)
-        near = ((pred % 18 - tile_t % 18).abs() <= 1) & ((pred // 18 - tile_t // 18).abs() <= 1)
+        near = ((pred % COLS - tile_t % COLS).abs() <= 1) & ((pred // COLS - tile_t // COLS).abs() <= 1)
         stats.update(tile_acc=(pred == tile_t).float().mean().item(), tile_within1=near.float().mean().item())
     else:
         loss_tile = torch.zeros((), device=obs.device)
     return loss_gate + loss_tile, loss_gate.item(), loss_tile.item(), stats
 
 
-def main():
+def main() -> None:
+    """Generate (or load) teacher data, then train a randomly initialised Policy by imitation."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--games", type=int, default=20000)
     ap.add_argument("--keep-wait", type=float, default=0.1)
@@ -105,10 +125,10 @@ def main():
     dev = device()
     n = len(data["act"])
     perm = np.random.default_rng(0).permutation(n)
-    n_val = min(20000, n // 20)
+    n_val = min(MAX_VAL_SAMPLES, n // 20)
     val_idx, tr_idx = perm[:n_val], perm[n_val:]
 
-    def batch(idx):
+    def batch(idx: np.ndarray) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         obs = torch.from_numpy(data["obs"][idx].astype(np.float32)).to(dev)
         mask = torch.from_numpy(np.unpackbits(data["mask"][idx], axis=1, count=N_ACTIONS).astype(bool)).to(dev)
         return obs, mask, torch.from_numpy(data["act"][idx]).to(dev), torch.from_numpy(data["w"][idx]).to(dev)
@@ -134,29 +154,44 @@ def main():
             loss, lg_, lt_, _ = bc_loss(policy, *batch(idx))
             opt.zero_grad(set_to_none=True)
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(policy.parameters(), 1.0)
+            torch.nn.utils.clip_grad_norm_(policy.parameters(), GRAD_CLIP_NORM)
             opt.step()
             sched.step()
-            tot += loss.item(); gl += lg_; tl += lt_
+            tot += loss.item()
+            gl += lg_
+            tl += lt_
         policy.eval()
         with torch.no_grad():
-            vs = [bc_loss(policy, *batch(np.sort(val_idx[i : i + 4096]))) for i in range(0, n_val, 4096)]
+            vs = [bc_loss(policy, *batch(np.sort(val_idx[i : i + VAL_BATCH]))) for i in range(0, n_val, VAL_BATCH)]
         val_loss = float(np.mean([v[0].item() for v in vs]))
-        vstats = {k: float(np.mean([v[3][k] for v in vs if k in v[3]])) for k in ("gate_acc", "tile_acc", "tile_within1")}
+        vstats = {
+            k: float(np.mean([v[3][k] for v in vs if k in v[3]])) for k in ("gate_acc", "tile_acc", "tile_within1")
+        }
         train_time = time.time() - t0
         ckpt = CKPT / a.run / f"epoch{ep:02d}.pt"
         save_ckpt(policy, ckpt, {"phase": "bc", "epoch": ep})
         ev = evaluate(policy, a.eval_games, workers=a.workers)
         row = {
-            "run": a.run, "phase": "bc", "epoch": ep, "loss": tot / steps_per_epoch,
-            "loss_gate": gl / steps_per_epoch, "loss_tile": tl / steps_per_epoch, "val_loss": val_loss,
-            **{f"val_{k}": v for k, v in vstats.items()}, "train_sec": train_time, "ckpt": str(ckpt.relative_to(ROOT)), **ev,
+            "run": a.run,
+            "phase": "bc",
+            "epoch": ep,
+            "loss": tot / steps_per_epoch,
+            "loss_gate": gl / steps_per_epoch,
+            "loss_tile": tl / steps_per_epoch,
+            "val_loss": val_loss,
+            **{f"val_{k}": v for k, v in vstats.items()},
+            "train_sec": train_time,
+            "ckpt": str(ckpt.relative_to(ROOT)),
+            **ev,
         }
         log_metrics(row)
         print(
-            f"epoch {ep}: loss {row['loss']:.3f} (gate {row['loss_gate']:.3f} tile {row['loss_tile']:.3f}) val {val_loss:.3f} "
-            f"gate_acc {vstats['gate_acc']:.3f} tile_acc {vstats['tile_acc']:.3f} within1 {vstats['tile_within1']:.3f} | "
-            f"win {ev['win_rate']:.1%} draw {ev['draw_rate']:.1%} cards/game {ev['cards_per_game']:.1f} | {train_time:.0f}s",
+            f"epoch {ep}: loss {row['loss']:.3f} (gate {row['loss_gate']:.3f} tile {row['loss_tile']:.3f}) "
+            f"val {val_loss:.3f} "
+            f"gate_acc {vstats['gate_acc']:.3f} tile_acc {vstats['tile_acc']:.3f} "
+            f"within1 {vstats['tile_within1']:.3f} | "
+            f"win {ev['win_rate']:.1%} draw {ev['draw_rate']:.1%} cards/game {ev['cards_per_game']:.1f} "
+            f"| {train_time:.0f}s",
             flush=True,
         )
     save_ckpt(policy, CKPT / a.run / "final.pt", {"phase": "bc", "epoch": a.epochs})

@@ -12,9 +12,11 @@ recognised (templates in templates/ui/, regions in config/launcher.json):
 As soon as the arena is on screen it starts `live.play` (live, headless) and exits.
 Progress is written to runs/launcher_status.json for the dashboard.
 """
+
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import subprocess
@@ -23,9 +25,10 @@ import time
 from pathlib import Path
 
 import cv2
+import numpy as np
 
 from live.calibrate import Calibration
-from live.device import ADB, ScreencapCapture, adb, pick_serial
+from live.device import ScreencapCapture, adb, pick_serial
 from live.perception import screen_state
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,7 +36,8 @@ STATUS = ROOT / "runs" / "launcher_status.json"
 UI = ROOT / "templates" / "ui"
 
 
-def status(state: str, msg: str):
+def status(state: str, msg: str) -> None:
+    """Atomically publish launcher progress for the dashboard and echo it to stdout."""
     STATUS.parent.mkdir(exist_ok=True)
     tmp = STATUS.with_suffix(".tmp")
     tmp.write_text(json.dumps({"ts": time.time(), "state": state, "msg": msg}))
@@ -42,27 +46,31 @@ def status(state: str, msg: str):
 
 
 class Matcher:
-    def __init__(self, cfg):
+    """Template matcher for the menu/UI buttons the launcher is allowed to press."""
+
+    def __init__(self, cfg: dict):
         self.regions = cfg["templates"]
         self.tpl = {k: cv2.imread(str(UI / f"{k}.png")) for k in self.regions}
         self.size = cfg["frame_size"]
 
-    def score(self, img, name, margin=8):
+    def score(self, img: np.ndarray, name: str, margin: int = 8) -> float:
+        """Best normalised match score of template ``name`` around its configured region."""
         t = self.tpl.get(name)
         if t is None:
             return 0.0
         if [img.shape[1], img.shape[0]] != self.size:
             img = cv2.resize(img, tuple(self.size))
         x0, y0, x1, y1 = self.regions[name]
-        roi = img[max(0, y0 - margin): y1 + margin, max(0, x0 - margin): x1 + margin]
+        roi = img[max(0, y0 - margin) : y1 + margin, max(0, x0 - margin) : x1 + margin]
         if roi.shape[0] < t.shape[0] or roi.shape[1] < t.shape[1]:
             return 0.0
         return float(cv2.matchTemplate(roi, t, cv2.TM_CCOEFF_NORMED).max())
 
-    def has(self, img, name, thr=0.75):
+    def has(self, img: np.ndarray, name: str, thr: float = 0.75) -> bool:
+        """True if template ``name`` is visible at its configured region."""
         return self.score(img, name) >= thr
 
-    def locate(self, img, name, region):
+    def locate(self, img: np.ndarray, name: str, region: list[int]) -> tuple[float, tuple[int, int] | None]:
         """Best match of a template anywhere inside region (frame coords) -> (score, (cx, cy)) in frame coords.
         Used for menu buttons whose position shifts as the account unlocks more menu entries."""
         t = self.tpl.get(name)
@@ -71,7 +79,7 @@ class Matcher:
         if [img.shape[1], img.shape[0]] != self.size:
             img = cv2.resize(img, tuple(self.size))
         x0, y0, x1, y1 = region
-        roi = img[max(0, y0): y1, max(0, x0): x1]
+        roi = img[max(0, y0) : y1, max(0, x0) : x1]
         if roi.shape[0] < t.shape[0] or roi.shape[1] < t.shape[1]:
             return 0.0, None
         res = cv2.matchTemplate(roi, t, cv2.TM_CCOEFF_NORMED)
@@ -92,28 +100,50 @@ def _alive(pidfile: Path) -> bool:
 
 
 def agent_running() -> bool:
+    """True if the live agent process recorded in runs/live.pid is alive."""
     return _alive(AGENT_PID)
 
 
-def start_agent(cfg, serial, dry_run):
+def start_agent(cfg: dict, serial: str, dry_run: bool) -> str:
+    """Start `live.play` detached (logging to logs/live_auto.log) and return the checkpoint it uses."""
     ckpt = cfg.get("ckpt", "checkpoints/ppo/final.pt")
     if not (ROOT / ckpt).exists():
         ckpt = "checkpoints/bc/final.pt"
-    cmd = [sys.executable, "-u", "-m", "live.play", "--ckpt", ckpt, "--no-window", "--serial", serial,
-           "--deck", cfg.get("deck", "auto"), "--dismiss-tutorial", "--reserve", str(cfg.get("reserve", 0))] + (["--dry-run"] if dry_run else [])
+    cmd = [
+        sys.executable,
+        "-u",
+        "-m",
+        "live.play",
+        "--ckpt",
+        ckpt,
+        "--no-window",
+        "--serial",
+        serial,
+        "--deck",
+        cfg.get("deck", "auto"),
+        "--dismiss-tutorial",
+        "--reserve",
+        str(cfg.get("reserve", 0)),
+    ] + (["--dry-run"] if dry_run else [])
     (ROOT / "logs").mkdir(exist_ok=True)
-    log = open(ROOT / "logs" / "live_auto.log", "a")
+    # Kept open on purpose: the detached agent inherits it as stdout and outlives this process.
+    log = open(ROOT / "logs" / "live_auto.log", "a")  # noqa: SIM115
     proc = subprocess.Popen(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     AGENT_PID.write_text(str(proc.pid))  # mark it running at once, so a second click cannot start a duplicate
     return ckpt
 
 
-def main():
+def main() -> int:
+    """CLI entry point; returns the process exit code."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--serial")
     ap.add_argument("--dry-run", action="store_true", help="start the agent in dry-run (no card taps)")
     ap.add_argument("--timeout", type=float, default=150)
-    ap.add_argument("--restart-agent", action="store_true", help="restart a running agent (needed after labelling new card templates)")
+    ap.add_argument(
+        "--restart-agent",
+        action="store_true",
+        help="restart a running agent (needed after labelling new card templates)",
+    )
     a = ap.parse_args()
     try:
         cfg = json.loads((ROOT / "config" / "launcher.json").read_text())
@@ -124,7 +154,10 @@ def main():
     cal = Calibration.load()
     m = Matcher(cfg)
     taps = cfg["taps"]
-    tap = lambda name: adb("shell", "input", "tap", str(taps[name][0]), str(taps[name][1]), serial=serial)
+
+    def tap(name: str) -> None:
+        adb("shell", "input", "tap", str(taps[name][0]), str(taps[name][1]), serial=serial)
+
     cap = ScreencapCapture(serial)
 
     # Only one Start match at a time: a second click must not fight the first.
@@ -138,7 +171,8 @@ def main():
         LAUNCHER_PID.unlink(missing_ok=True)
 
 
-def run(a, cfg, serial, cal, m, taps, tap, cap):
+def run(a, cfg, serial, cal, m, taps, tap, cap) -> int:
+    """Drive the menus until a training match is on screen; returns the process exit code."""
     # The agent is also the dashboard's live feed, so keep it running through the menus. It only
     # taps while a battle is on screen, so it cannot interfere with the launcher's menu taps.
     if a.restart_agent and agent_running():
@@ -170,7 +204,10 @@ def run(a, cfg, serial, cal, m, taps, tap, cap):
         if scr["arena"] or scr["dialog"] or scr["hud"]:
             if not agent_running():
                 ckpt = start_agent(cfg, serial, a.dry_run)
-            status("in_battle", f"Match started. The agent ({ckpt}) is playing" + (" in dry-run (no taps)." if a.dry_run else "."))
+            status(
+                "in_battle",
+                f"Match started. The agent ({ckpt}) is playing" + (" in dry-run (no taps)." if a.dry_run else "."),
+            )
             return 0
         if m.has(img, "result_ok"):
             status("menu", "Closing the last match's result screen")
@@ -190,7 +227,11 @@ def run(a, cfg, serial, cal, m, taps, tap, cap):
         if max(camp_on, camp_off) >= 0.8:  # the side menu is open (the two button states score ~0.87 on each other)
             menu_tapped = False
             if camp_off > camp_on:
-                status("error", "Training Camp is still locked in the menu. Not pressing Battle (it would start a multiplayer match).")
+                status(
+                    "error",
+                    "Training Camp is still locked in the menu. "
+                    "Not pressing Battle (it would start a multiplayer match).",
+                )
                 adb("shell", "input", "keyevent", "KEYCODE_BACK", serial=serial)
                 return 2
             sx, sy = img.shape[1] / cfg["frame_size"][0], img.shape[0] / cfg["frame_size"][1]
@@ -205,9 +246,12 @@ def run(a, cfg, serial, cal, m, taps, tap, cap):
             cv2.imwrite(str(ROOT / "runs" / "launcher_menu_debug.png"), img)
             if tried_camp >= 2:
                 adb("shell", "input", "keyevent", "KEYCODE_BACK", serial=serial)
-                status("error", "Opened the side menu but could not find the Training Camp entry "
-                                f"(best scores: camp {camp_on:.2f}, locked {camp_off:.2f}). Not pressing Battle. "
-                                "What the menu looked like: runs/launcher_menu_debug.png")
+                status(
+                    "error",
+                    "Opened the side menu but could not find the Training Camp entry "
+                    f"(best scores: camp {camp_on:.2f}, locked {camp_off:.2f}). Not pressing Battle. "
+                    "What the menu looked like: runs/launcher_menu_debug.png",
+                )
                 return 2
             adb("shell", "input", "keyevent", "KEYCODE_BACK", serial=serial)  # close whatever opened, then retry
             time.sleep(1.5)
@@ -215,8 +259,12 @@ def run(a, cfg, serial, cal, m, taps, tap, cap):
         if m.has(img, "home_nav"):
             if m.has(img, "training_banner"):
                 if battle_presses >= 3:
-                    status("error", "Pressed Battle 3 times and no match started. The game's tutorial probably wants another step first "
-                                    "(follow the pointing hand on the phone, e.g. upgrade a card), then press Start match again.")
+                    status(
+                        "error",
+                        "Pressed Battle 3 times and no match started. "
+                        "The game's tutorial probably wants another step first "
+                        "(follow the pointing hand on the phone, e.g. upgrade a card), then press Start match again.",
+                    )
                     return 2
                 battle_presses += 1
                 status("menu", "Home screen with the Training Progress banner: pressing Battle (a training match)")
@@ -226,8 +274,11 @@ def run(a, cfg, serial, cal, m, taps, tap, cap):
             # Tutorial finished: Battle now means multiplayer. Use Training Camp from the menu instead.
             if tried_camp >= 4:
                 cv2.imwrite(str(ROOT / "runs" / "launcher_debug.png"), img)
-                status("error", "Opened the menu 4 times but no training match started. Not pressing Battle. Check the phone "
-                                f"(scores: camp {camp_on:.2f}, locked {camp_off:.2f}; screenshot in runs/launcher_debug.png).")
+                status(
+                    "error",
+                    "Opened the menu 4 times but no training match started. Not pressing Battle. Check the phone "
+                    f"(scores: camp {camp_on:.2f}, locked {camp_off:.2f}; screenshot in runs/launcher_debug.png).",
+                )
                 return 2
             tried_camp += 1
             status("menu", "No training banner, so not pressing Battle. Opening the side menu for Training Camp")
@@ -242,11 +293,14 @@ def run(a, cfg, serial, cal, m, taps, tap, cap):
             continue
         status("waiting", "Waiting for a screen I recognise (loading, or a pop-up I won't press)")
         time.sleep(1)
-    try:
+    # `img` is unbound if no frame was ever grabbed; the debug screenshot is optional anyway.
+    with contextlib.suppress(NameError, cv2.error):
         cv2.imwrite(str(ROOT / "runs" / "launcher_debug.png"), img)
-    except Exception:
-        pass
-    status("error", "Timed out on a screen I don't recognise (saved to runs/launcher_debug.png). Clear it on the phone, then press Start match again.")
+    status(
+        "error",
+        "Timed out on a screen I don't recognise (saved to runs/launcher_debug.png). "
+        "Clear it on the phone, then press Start match again.",
+    )
     return 1
 
 

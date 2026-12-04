@@ -1,6 +1,16 @@
 import numpy as np
 import pytest
-from sim.env import CREnv, N_ACTIONS, OBS_DIM, decode_action, encode_action, random_masked_actions, MAX_ENTITIES, ENT_FEATS
+
+from sim.env import (
+    ENT_FEATS,
+    MAX_ENTITIES,
+    N_ACTIONS,
+    OBS_DIM,
+    CREnv,
+    decode_action,
+    encode_action,
+    random_masked_actions,
+)
 
 G = MAX_ENTITIES * ENT_FEATS  # start of global features
 
@@ -48,13 +58,23 @@ def test_unaffordable_slots_masked(env):
     # spend down with random plays and check slot masks against elixir every step
     rng = np.random.default_rng(0)
     from sim.env import TILES
-    costs = {"knight": 3, "archers": 3, "giant": 5, "fireball": 4, "musketeer": 4, "mini-pekka": 4, "baby-dragon": 4, "arrows": 3}
+
+    costs = {
+        "knight": 3,
+        "archers": 3,
+        "giant": 5,
+        "fireball": 4,
+        "musketeer": 4,
+        "mini-pekka": 4,
+        "baby-dragon": 4,
+        "arrows": 3,
+    }
     for _ in range(40):
         for i in range(4):
             elixir = obs[i, G] * 10
             for s in range(4):
                 card = env.card_ids[int(obs[i, G + 10 + s]) - 1]
-                any_legal = mask[i, 1 + s * TILES: 1 + (s + 1) * TILES].any()
+                any_legal = mask[i, 1 + s * TILES : 1 + (s + 1) * TILES].any()
                 if abs(costs[card] - elixir) < 1e-3:
                     continue  # float32 obs can't resolve 3.99999 vs 4
                 assert any_legal == (costs[card] <= elixir), (card, elixir)
@@ -68,8 +88,10 @@ def _rollout(seeds, n_steps=400):
         traj = [obs.copy()]
         rews, infos = [], []
         for _ in range(n_steps):
-            obs, mask, r, d, inf = e.step(random_masked_actions(mask, rng))
-            traj.append(obs.copy()); rews.append(r.copy()); infos += [x for x in inf if x]
+            obs, mask, r, _d, inf = e.step(random_masked_actions(mask, rng))
+            traj.append(obs.copy())
+            rews.append(r.copy())
+            infos += [x for x in inf if x]
     return np.stack(traj), np.stack(rews), infos
 
 
@@ -87,11 +109,11 @@ def test_different_seeds_differ():
 
 def test_teacher_actions_are_legal():
     with CREnv(4, 1, teacher=True) as e:
-        obs, mask = e.reset(seeds=[1, 2, 3, 4])
+        _obs, mask = e.reset(seeds=[1, 2, 3, 4])
         plays = 0
         for _ in range(200):
             t = e.teacher
             assert mask[np.arange(4), t].all()
             plays += (t > 0).sum()
-            obs, mask, *_ = e.step(t)
+            _obs, mask, *_ = e.step(t)
         assert plays > 20

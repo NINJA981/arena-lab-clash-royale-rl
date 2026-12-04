@@ -9,22 +9,78 @@ Every epoch: checkpoint, 200-game eval vs bot, metrics row in runs/metrics.jsonl
 
     python -m agent.train_ppo --bc checkpoints/bc/final.pt --bot-epochs 15 --selfplay-epochs 15
 """
+
 from __future__ import annotations
 
 import argparse
 import copy
 import random
 import time
+from typing import Any
 
 import numpy as np
 import torch
 
-from agent.common import CKPT, ROOT, evaluate, load_policy, log_metrics, save_ckpt
+from agent.common import CKPT, ROOT, evaluate, load_checkpoint, load_policy, log_metrics, save_ckpt
 from agent.model import device
 from sim.env import CREnv
 
+SEED_BASE = 20_000_000  # training seeds; evaluation seeds start at EVAL_SEED0 and never overlap
+GRAD_CLIP_NORM = 0.5
+ADV_EPS = 1e-8
+LOGP_FLOOR = -30.0  # clamp for log-probs of masked tiles inside the KL term
+OPPONENT_POOL_RECENT = 5  # self-play samples from the last N checkpoints plus the BC model
 
-def main():
+
+def compute_gae(
+    rew: np.ndarray, val: np.ndarray, done: np.ndarray, last_val: np.ndarray, gamma: float, lam: float
+) -> tuple[np.ndarray, np.ndarray]:
+    """Generalized advantage estimation over a [T, N] rollout; returns (advantages, returns)."""
+    horizon = len(rew)
+    adv = np.zeros_like(rew)
+    gae = np.zeros_like(last_val)
+    for t in reversed(range(horizon)):
+        next_val = last_val if t == horizon - 1 else val[t + 1]
+        nonterminal = 1.0 - done[t]
+        delta = rew[t] + gamma * next_val * nonterminal - val[t]
+        gae = delta + gamma * lam * nonterminal * gae
+        adv[t] = gae
+    return adv, adv + val
+
+
+def clipped_policy_loss(
+    logp: torch.Tensor, old_logp: torch.Tensor, adv: torch.Tensor, clip: float
+) -> tuple[torch.Tensor, float]:
+    """PPO-clip surrogate on normalized advantages; returns (loss, fraction of clipped ratios)."""
+    adv = (adv - adv.mean()) / (adv.std() + ADV_EPS)
+    ratio = (logp - old_logp).exp()
+    loss = -torch.min(ratio * adv, ratio.clamp(1 - clip, 1 + clip) * adv).mean()
+    clipfrac = ((ratio - 1).abs() > clip).float().mean().item()
+    return loss, clipfrac
+
+
+def kl_to_reference(
+    lq: torch.Tensor, lq_ref: torch.Tensor, lt: torch.Tensor | None, lt_ref: torch.Tensor | None
+) -> torch.Tensor:
+    """KL(pi || pi_bc) for the decision head, plus the tile head on the rows that played a card."""
+    kl_gate = (lq.exp() * (lq - lq_ref)).sum(1)
+    kl = kl_gate.mean()
+    if lt is not None and lt_ref is not None:
+        kl = kl + (lt.exp() * (lt - lt_ref.clamp(min=LOGP_FLOOR))).sum() / len(kl_gate)
+    return kl
+
+
+def win_rate(results: list[dict[str, Any]]) -> float | None:
+    """Share of finished games the player won; None when there are none."""
+    return sum(r["winner"] == "player" for r in results) / len(results) if results else None
+
+
+def _pct(v: float | None) -> str:
+    return "n/a" if v is None else f"{v:.1%}"
+
+
+def parse_args() -> argparse.Namespace:
+    """Command-line hyper-parameters (defaults are the ones used for the shipped run)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--bc", default="checkpoints/bc/final.pt")
     ap.add_argument("--run", default="ppo")
@@ -50,9 +106,15 @@ def main():
     ap.add_argument("--eval-games", type=int, default=200)
     ap.add_argument("--value-warmup-iters", type=int, default=4)
     ap.add_argument("--device", default=None, help="mps|cuda|cpu (default: best available)")
-    a = ap.parse_args()
+    return ap.parse_args()
 
-    torch.manual_seed(0); random.seed(0); np.random.seed(0)
+
+def main() -> None:
+    """BC-initialized PPO: bot epochs, then 50/50 bot and self-play epochs."""
+    a = parse_args()
+    torch.manual_seed(0)
+    random.seed(0)
+    np.random.seed(0)
     dev = torch.device(a.device) if a.device else device()
     policy, _ = load_policy(ROOT / a.bc, dev)
     policy.train()
@@ -61,13 +123,13 @@ def main():
         p.requires_grad_(False)
     opponent = copy.deepcopy(ref).eval()
     pool = [str(ROOT / a.bc)]
-    temps = dict(wait_temp=a.wait_temp, card_temp=a.card_temp, tile_temp=a.tile_temp)
+    temps = {"wait_temp": a.wait_temp, "card_temp": a.card_temp, "tile_temp": a.tile_temp}
     opt = torch.optim.Adam(policy.parameters(), lr=a.lr, eps=1e-5)
 
     n_sp = a.envs // 2
     env_bot = CREnv(a.envs, a.workers, enemy_deck=a.enemy_deck, enemy="bot")
     env_sp = None
-    seed_base = 20_000_000
+    seed_base = SEED_BASE
 
     def start(env, n, base):
         return env.reset(seeds=[base + i for i in range(n)])
@@ -91,11 +153,11 @@ def main():
         t0 = time.time()
         ep_stats = {k: [] for k in ("pg", "vf", "ent", "kl_bc", "clipfrac", "loss")}
         train_results = {"bot": [], "selfplay": []}
-        for it in range(a.iters_per_epoch):
+        for _ in range(a.iters_per_epoch):
             it_global += 1
             if selfplay:
-                opp_path = random.choice(pool[-5:] + [pool[0]])
-                opponent.load_state_dict(torch.load(opp_path, map_location="cpu", weights_only=False)["model"])
+                opp_path = random.choice([*pool[-OPPONENT_POOL_RECENT:], pool[0]])
+                opponent.load_state_dict(load_checkpoint(opp_path)["model"])
             groups = [("bot", env_bot)] + ([("selfplay", env_sp)] if selfplay else [])
             buf = {k: [] for k in ("obs", "mask", "act", "logp", "val", "rew", "done")}
             state = {"bot": (obs_b, mask_b), "selfplay": (obs_s, mask_s)}
@@ -110,17 +172,28 @@ def main():
                     ea = None
                     if name == "selfplay":
                         with torch.no_grad():
-                            ea, _, _ = opponent.act(torch.from_numpy(env.enemy_obs).to(dev), torch.from_numpy(env.enemy_mask).to(dev), **temps)
+                            ea, _, _ = opponent.act(
+                                torch.from_numpy(env.enemy_obs).to(dev),
+                                torch.from_numpy(env.enemy_mask).to(dev),
+                                **temps,
+                            )
                         ea = ea.cpu().numpy()
                     o2, m2, r, d, infos = env.step(act.cpu().numpy(), ea)
                     train_results[name] += [x for x in infos if x]
-                    step_obs.append(o); step_mask.append(m); step_act.append(act.cpu().numpy())
-                    step_logp.append(logp.cpu().numpy()); step_val.append(val.cpu().numpy())
-                    step_rew.append(r); step_done.append(d)
+                    step_obs.append(o)
+                    step_mask.append(m)
+                    step_act.append(act.cpu().numpy())
+                    step_logp.append(logp.cpu().numpy())
+                    step_val.append(val.cpu().numpy())
+                    step_rew.append(r)
+                    step_done.append(d)
                     state[name] = (o2, m2)
-                buf["obs"].append(np.concatenate(step_obs)); buf["mask"].append(np.concatenate(step_mask))
-                buf["act"].append(np.concatenate(step_act)); buf["logp"].append(np.concatenate(step_logp))
-                buf["val"].append(np.concatenate(step_val)); buf["rew"].append(np.concatenate(step_rew))
+                buf["obs"].append(np.concatenate(step_obs))
+                buf["mask"].append(np.concatenate(step_mask))
+                buf["act"].append(np.concatenate(step_act))
+                buf["logp"].append(np.concatenate(step_logp))
+                buf["val"].append(np.concatenate(step_val))
+                buf["rew"].append(np.concatenate(step_rew))
                 buf["done"].append(np.concatenate(step_done))
             obs_b, mask_b = state["bot"]
             obs_s, mask_s = state["selfplay"]
@@ -132,17 +205,14 @@ def main():
                     _, v, _ = policy(torch.from_numpy(o).to(dev), torch.from_numpy(m).to(dev))
                 last_vals.append(v.cpu().numpy())
             last_val = np.concatenate(last_vals)
-            T = a.horizon
-            rew = np.stack(buf["rew"]); val = np.stack(buf["val"]); done = np.stack(buf["done"]).astype(np.float32)
-            adv = np.zeros_like(rew); gae = 0
-            for t in reversed(range(T)):
-                nv = last_val if t == T - 1 else val[t + 1]
-                nonterm = 1.0 - done[t]
-                delta = rew[t] + a.gamma * nv * nonterm - val[t]
-                gae = delta + a.gamma * a.lam * nonterm * gae
-                adv[t] = gae
-            ret = adv + val
-            flat = lambda x: np.concatenate(x) if isinstance(x, list) else x.reshape(-1)
+            adv, ret = compute_gae(
+                np.stack(buf["rew"]),
+                np.stack(buf["val"]),
+                np.stack(buf["done"]).astype(np.float32),
+                last_val,
+                a.gamma,
+                a.lam,
+            )
             D = {
                 "obs": torch.from_numpy(np.concatenate(buf["obs"])).to(dev),
                 "mask": torch.from_numpy(np.concatenate(buf["mask"])).to(dev),
@@ -157,50 +227,55 @@ def main():
                 perm = torch.randperm(N, device=dev)
                 for s in range(0, N, a.minibatch):
                     idx = perm[s : s + a.minibatch]
-                    logp, ent, v, lq, lt, play = policy.evaluate(D["obs"][idx], D["mask"][idx], D["act"][idx], **temps)
+                    logp, ent, v, lq, lt, _play = policy.evaluate(D["obs"][idx], D["mask"][idx], D["act"][idx], **temps)
                     vf = 0.5 * ((v - D["ret"][idx]) ** 2).mean()
                     if value_only:
                         loss = a.vf_coef * vf
-                        pg = kl = torch.zeros((), device=dev); clipfrac = 0.0
+                        pg = kl = torch.zeros((), device=dev)
+                        clipfrac = 0.0
                     else:
-                        adv_mb = D["adv"][idx]
-                        adv_mb = (adv_mb - adv_mb.mean()) / (adv_mb.std() + 1e-8)
-                        ratio = (logp - D["logp"][idx]).exp()
-                        pg = -torch.min(ratio * adv_mb, ratio.clamp(1 - a.clip, 1 + a.clip) * adv_mb).mean()
+                        pg, clipfrac = clipped_policy_loss(logp, D["logp"][idx], D["adv"][idx], a.clip)
                         with torch.no_grad():
-                            _, _, _, lq_ref, lt_ref, _ = ref.evaluate(D["obs"][idx], D["mask"][idx], D["act"][idx], **temps)
-                        kl_g = (lq.exp() * (lq - lq_ref)).sum(1)
-                        kl = kl_g.mean()
-                        if lt is not None:  # tile KL only exists on the rows that played a card
-                            kl = kl + (lt.exp() * (lt - lt_ref.clamp(min=-30))).sum() / len(kl_g)
+                            _, _, _, lq_ref, lt_ref, _ = ref.evaluate(
+                                D["obs"][idx], D["mask"][idx], D["act"][idx], **temps
+                            )
+                        kl = kl_to_reference(lq, lq_ref, lt, lt_ref)
                         loss = pg + a.vf_coef * vf - a.ent_coef * ent.mean() + a.kl_coef * kl
-                        clipfrac = ((ratio - 1).abs() > a.clip).float().mean().item()
                     opt.zero_grad(set_to_none=True)
                     loss.backward()
-                    torch.nn.utils.clip_grad_norm_(policy.parameters(), 0.5)
+                    torch.nn.utils.clip_grad_norm_(policy.parameters(), GRAD_CLIP_NORM)
                     opt.step()
-                    ep_stats["pg"].append(float(pg.detach())); ep_stats["vf"].append(vf.item()); ep_stats["ent"].append(ent.mean().item())
-                    ep_stats["kl_bc"].append(float(kl.detach())); ep_stats["clipfrac"].append(clipfrac); ep_stats["loss"].append(loss.item())
+                    ep_stats["pg"].append(float(pg.detach()))
+                    ep_stats["vf"].append(vf.item())
+                    ep_stats["ent"].append(ent.mean().item())
+                    ep_stats["kl_bc"].append(float(kl.detach()))
+                    ep_stats["clipfrac"].append(clipfrac)
+                    ep_stats["loss"].append(loss.item())
         train_sec = time.time() - t0
         ckpt = CKPT / a.run / f"epoch{epoch:02d}.pt"
         save_ckpt(policy, ckpt, {"phase": "ppo-selfplay" if selfplay else "ppo-bot", "epoch": epoch})
         pool.append(str(ckpt))
         ev = evaluate(policy, a.eval_games, workers=a.workers)
-        tw = lambda rs: (sum(r["winner"] == "player" for r in rs) / len(rs)) if rs else None
         row = {
-            "run": a.run, "phase": "ppo-selfplay" if selfplay else "ppo-bot", "epoch": epoch,
+            "run": a.run,
+            "phase": "ppo-selfplay" if selfplay else "ppo-bot",
+            "epoch": epoch,
             **{k: float(np.mean(v)) if v else None for k, v in ep_stats.items()},
-            "train_win_vs_bot": tw(train_results["bot"]), "train_win_vs_self": tw(train_results["selfplay"]),
+            "train_win_vs_bot": win_rate(train_results["bot"]),
+            "train_win_vs_self": win_rate(train_results["selfplay"]),
             "train_games": len(train_results["bot"]) + len(train_results["selfplay"]),
-            "train_sec": train_sec, "ckpt": str(ckpt.relative_to(ROOT)), **ev,
+            "train_sec": train_sec,
+            "ckpt": str(ckpt.relative_to(ROOT)),
+            **ev,
         }
         log_metrics(row)
-        pct = lambda v: "n/a" if v is None else f"{v:.1%}"
-        sp = f" vs-self {pct(row['train_win_vs_self'])}" if selfplay else ""
+        sp = f" vs-self {_pct(row['train_win_vs_self'])}" if selfplay else ""
         print(
-            f"epoch {epoch} [{row['phase']}] loss {row['loss']:.3f} pg {row['pg']:.4f} vf {row['vf']:.4f} ent {row['ent']:.3f} "
-            f"kl_bc {row['kl_bc']:.4f} clip {row['clipfrac']:.3f} | train vs-bot {pct(row['train_win_vs_bot'])}{sp} "
-            f"| EVAL win {ev['win_rate']:.1%} draw {ev['draw_rate']:.1%} crowns {ev['crowns_for']:.2f}-{ev['crowns_against']:.2f} "
+            f"epoch {epoch} [{row['phase']}] loss {row['loss']:.3f} pg {row['pg']:.4f} vf {row['vf']:.4f} "
+            f"ent {row['ent']:.3f} "
+            f"kl_bc {row['kl_bc']:.4f} clip {row['clipfrac']:.3f} | train vs-bot {_pct(row['train_win_vs_bot'])}{sp} "
+            f"| EVAL win {ev['win_rate']:.1%} draw {ev['draw_rate']:.1%} "
+            f"crowns {ev['crowns_for']:.2f}-{ev['crowns_against']:.2f} "
             f"cards {ev['cards_per_game']:.1f} | {train_sec:.0f}s",
             flush=True,
         )

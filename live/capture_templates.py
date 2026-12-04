@@ -6,6 +6,7 @@ Press SPACE to grab the 4 hand slots. For each crop, type its number from the de
 (or Enter to skip). Repeat after playing cards until every deck card has 1-3 templates.
 Press q to finish. Crops are saved to templates/hand/<card_id>/<n>.png
 """
+
 from __future__ import annotations
 
 import argparse
@@ -40,14 +41,14 @@ def main():
             break
         if k == ord(" "):
             for s, c in enumerate(crops):
-                ans = input(f"slot {s+1} card number (0-{len(deck)-1}, Enter=skip): ").strip()
+                ans = input(f"slot {s + 1} card number (0-{len(deck) - 1}, Enter=skip): ").strip()
                 if ans.isdigit() and int(ans) < len(deck):
                     d = TEMPLATES / deck[int(ans)]
                     d.mkdir(parents=True, exist_ok=True)
-                    f = d / f"{int(time.time()*1000)}_{s}.png"
+                    f = d / f"{int(time.time() * 1000)}_{s}.png"
                     cv2.imwrite(str(f), c)
                     print("  saved", f.relative_to(TEMPLATES.parent.parent))
-            have = {c: len(list((TEMPLATES / c).glob('*.png'))) if (TEMPLATES / c).exists() else 0 for c in deck}
+            have = {c: len(list((TEMPLATES / c).glob("*.png"))) if (TEMPLATES / c).exists() else 0 for c in deck}
             print("templates per card:", have)
     cap.close()
     cv2.destroyAllWindows()

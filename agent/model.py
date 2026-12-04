@@ -12,20 +12,27 @@ Heads:
 Ideas borrowed (MIT) from hastylmao/Hasty-CR tools/league/model.py: card pointer over hand
 tokens + wait logit, detached value head, split play/wait vs card decoding.
 """
+
 from __future__ import annotations
+
+from typing import Any
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
 MAX_ENTITIES, ENT_FEATS, GLOBAL_FEATS = 64, 6, 15
+OBS_DIM = MAX_ENTITIES * ENT_FEATS + GLOBAL_FEATS
 COLS, ROWS, TILES, SLOTS = 18, 32, 576, 4
 N_ACTIONS = 1 + SLOTS * TILES
 VOCAB = 37  # 0 pad, 1..34 cards, 35 princess tower, 36 king tower
-NEG = -1e9
+NEG = -1e9  # logit used to mask illegal actions
+PARAM_LIMIT = 10_000_000  # PS-AI-02 hard limit on policy parameters
+DEFAULT_CONFIG: dict[str, Any] = {"d": 128, "layers": 3, "heads": 4, "ff": 512, "dropout": 0.0}
 
 
-def split_obs(obs: torch.Tensor):
+def split_obs(obs: torch.Tensor) -> dict[str, torch.Tensor]:
+    """Split the flat [B, 399] observation into entity tokens and global features."""
     b = obs.shape[0]
     ents = obs[:, : MAX_ENTITIES * ENT_FEATS].view(b, MAX_ENTITIES, ENT_FEATS)
     g = obs[:, MAX_ENTITIES * ENT_FEATS :]
@@ -40,7 +47,7 @@ def split_obs(obs: torch.Tensor):
     }
 
 
-def split_mask(mask: torch.Tensor):
+def split_mask(mask: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
     """mask [B, 2305] bool -> gate mask [B, 5], tile mask [B, 4, 576]."""
     tiles = mask[:, 1:].view(-1, SLOTS, TILES)
     gate = torch.cat([mask[:, :1], tiles.any(-1)], 1)
@@ -48,9 +55,12 @@ def split_mask(mask: torch.Tensor):
 
 
 class Policy(nn.Module):
-    def __init__(self, d=128, layers=3, heads=4, ff=512, dropout=0.0):
+    """Board-as-tokens Transformer policy with gate (wait / card), tile and value heads."""
+
+    def __init__(self, d: int = 128, layers: int = 3, heads: int = 4, ff: int = 512, dropout: float = 0.0) -> None:
         super().__init__()
         self.d = d
+        self.config: dict[str, Any] = {"d": d, "layers": layers, "heads": heads, "ff": ff, "dropout": dropout}
         self.type_emb = nn.Embedding(VOCAB, d, padding_idx=0)
         self.card_emb = nn.Embedding(VOCAB, d, padding_idx=0)
         self.side_emb = nn.Embedding(2, d)
@@ -79,7 +89,8 @@ class Policy(nn.Module):
         nn.init.zeros_(self.tile_out[-1].bias)
 
     # ------------------------------------------------------------------ trunk
-    def encode(self, obs, gate_mask):
+    def encode(self, obs: torch.Tensor, gate_mask: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        """Embed all tokens and run the Transformer trunk; returns (hidden [B,T,d], padding mask)."""
         o = split_obs(obs)
         n = obs.shape[0]
         tt = self.tok_type.weight
@@ -94,7 +105,9 @@ class Policy(nn.Module):
         h = self.norm(self.encoder(x, src_key_padding_mask=pad))
         return h, pad
 
-    def forward(self, obs, mask):
+    def forward(
+        self, obs: torch.Tensor, mask: torch.Tensor
+    ) -> tuple[torch.Tensor, torch.Tensor, dict[str, torch.Tensor]]:
         """Returns masked gate logits [B,5], value [B], and a context for tile_logits."""
         gate_mask, tile_mask = split_mask(mask)
         h, pad = self.encode(obs, gate_mask)
@@ -106,7 +119,7 @@ class Policy(nn.Module):
         ctx = {"h": h, "pad": pad, "cls": cls, "hand_h": hand_h, "tile_mask": tile_mask}
         return gate, value, ctx
 
-    def tile_logits(self, ctx, slot):
+    def tile_logits(self, ctx: dict[str, torch.Tensor], slot: torch.Tensor) -> torch.Tensor:
         """slot: [B] long in 0..3 (hand index). Returns masked logits [B, 576]."""
         b = slot.shape[0]
         idx = torch.arange(b, device=slot.device)
@@ -120,10 +133,18 @@ class Policy(nn.Module):
 
     # ------------------------------------------------------------------ acting
     @torch.no_grad()
-    def act(self, obs, mask, wait_temp=1.0, card_temp=1.0, tile_temp=1.0, greedy=False):
+    def act(
+        self,
+        obs: torch.Tensor,
+        mask: torch.Tensor,
+        wait_temp: float = 1.0,
+        card_temp: float = 1.0,
+        tile_temp: float = 1.0,
+        greedy: bool = False,
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         """Sample actions. Split decoding: play-vs-wait at wait_temp, which card at card_temp,
         which tile at tile_temp. Returns (actions [B], decision probs [B,5], tile conf [B])."""
-        gate, value, ctx = self.forward(obs, mask)
+        gate, _value, ctx = self.forward(obs, mask)
         lq = gate_logq(gate, wait_temp, card_temp)
         q = lq.exp()
         if greedy:
@@ -142,7 +163,15 @@ class Policy(nn.Module):
         return actions, q, tile_conf
 
     # ------------------------------------------------------------------ learning
-    def evaluate(self, obs, mask, actions, wait_temp=1.0, card_temp=1.0, tile_temp=1.0):
+    def evaluate(
+        self,
+        obs: torch.Tensor,
+        mask: torch.Tensor,
+        actions: torch.Tensor,
+        wait_temp: float = 1.0,
+        card_temp: float = 1.0,
+        tile_temp: float = 1.0,
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor | None, torch.Tensor]:
         """Score actions under the same tempered split distribution `act` samples from.
         Returns logp, entropy, value, decision log-probs [B,5], tile log-probs for the play rows
         only [n_play,576] (None if no row played), play flag [B]."""
@@ -166,7 +195,7 @@ class Policy(nn.Module):
         return logp, entropy, value, lq, lt, play
 
 
-def gate_logq(gate, wait_temp=1.0, card_temp=1.0):
+def gate_logq(gate: torch.Tensor, wait_temp: float = 1.0, card_temp: float = 1.0) -> torch.Tensor:
     """Log-probs of the 5 decisions [wait, slot0..3] under split decoding.
 
     p = softmax(gate). Play-vs-wait uses the binary logit log(p_play/p_wait) sharpened by
@@ -185,18 +214,21 @@ def gate_logq(gate, wait_temp=1.0, card_temp=1.0):
 
 
 def param_count(m: nn.Module) -> int:
+    """Total number of parameters (trainable and frozen)."""
     return sum(p.numel() for p in m.parameters())
 
 
 def device() -> torch.device:
+    """Best available device: Apple MPS, then CUDA, then CPU."""
     return torch.device("mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu")
 
 
 if __name__ == "__main__":
     m = Policy()
     n = param_count(m)
-    print(f"Policy params: {n:,} ({n/1e6:.3f} M) — limit 2M: {'OK' if n < 2_000_000 else 'TOO BIG'}")
-    obs = torch.zeros(3, MAX_ENTITIES * ENT_FEATS + GLOBAL_FEATS)
+    verdict = "OK" if n < PARAM_LIMIT else "TOO BIG"
+    print(f"Policy params: {n:,} ({n / 1e6:.3f} M), {n / PARAM_LIMIT:.1%} of the {PARAM_LIMIT:,} limit: {verdict}")
+    obs = torch.zeros(3, OBS_DIM)
     obs[:, 384 + 10 : 384 + 15] = 1
     obs[:, 5] = 1
     mask = torch.zeros(3, N_ACTIONS, dtype=torch.bool)

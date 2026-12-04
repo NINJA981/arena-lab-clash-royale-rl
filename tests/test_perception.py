@@ -1,11 +1,20 @@
 """Device-free checks of calibration geometry and elixir reading on synthetic frames."""
-import numpy as np, cv2
+
+import cv2
+import numpy as np
+
 from live.calibrate import Calibration
 from live.perception import read_elixir
 
-CAL = Calibration({"arena_corners": [[40, 200], [1040, 200], [1040, 1800], [40, 1800]],
-                   "hand_slots": [[300, 2050], [500, 2050], [700, 2050], [900, 2050]],
-                   "elixir_bar": [[260, 2250], [1000, 2250]], "image_size": [1080, 2400], "device_size": [1080, 2400]})
+CAL = Calibration(
+    {
+        "arena_corners": [[40, 200], [1040, 200], [1040, 1800], [40, 1800]],
+        "hand_slots": [[300, 2050], [500, 2050], [700, 2050], [900, 2050]],
+        "elixir_bar": [[260, 2250], [1000, 2250]],
+        "image_size": [1080, 2400],
+        "device_size": [1080, 2400],
+    }
+)
 
 
 def test_tile_pixel_roundtrip():

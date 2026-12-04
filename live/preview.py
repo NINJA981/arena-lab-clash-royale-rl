@@ -3,6 +3,7 @@
     python -m live.preview [--deck ...] [--capture screencap|scrcpy]
 Keys: q quit, s save frame + perception json to runs/preview/, c reset clock (battle start).
 """
+
 from __future__ import annotations
 
 import argparse

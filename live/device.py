@@ -1,9 +1,11 @@
 """ADB device access: screen capture (scrcpy stream if available, else screencap) and taps.
 
-    python -m live.device            # list devices, measure capture latency, save a frame
+python -m live.device            # list devices, measure capture latency, save a frame
 """
+
 from __future__ import annotations
 
+import contextlib
 import shutil
 import socket
 import struct
@@ -19,13 +21,15 @@ ROOT = Path(__file__).resolve().parent.parent
 ADB = shutil.which("adb") or str(Path.home() / "Library/Android/sdk/platform-tools/adb")
 
 
-def adb(*args, serial=None, timeout=10, binary=False):
+def adb(*args: str, serial: str | None = None, timeout: float = 10, binary: bool = False) -> str | bytes:
+    """Run one adb command and return its stdout (decoded text, or raw bytes if ``binary``)."""
     cmd = [ADB] + (["-s", serial] if serial else []) + list(args)
     out = subprocess.run(cmd, capture_output=True, timeout=timeout)
     return out.stdout if binary else out.stdout.decode(errors="replace")
 
 
-def list_devices():
+def list_devices() -> list[dict[str, str]]:
+    """Parse `adb devices -l` into dicts with serial, state and description."""
     lines = adb("devices", "-l").strip().splitlines()[1:]
     devs = []
     for ln in lines:
@@ -35,7 +39,8 @@ def list_devices():
     return devs
 
 
-def pick_serial(serial=None):
+def pick_serial(serial: str | None = None) -> str:
+    """Return ``serial`` if given, else the first connected device; exit with a hint if none."""
     devs = [d for d in list_devices() if d["state"] == "device"]
     if serial:
         return serial
@@ -52,20 +57,21 @@ class ScreencapCapture:
 
     name = "screencap"
 
-    def __init__(self, serial):
+    def __init__(self, serial: str):
         self.serial = serial
 
     def grab(self) -> np.ndarray:
+        """Capture one BGR frame."""
         raw = adb("exec-out", "screencap", serial=self.serial, binary=True, timeout=10)
         if len(raw) < 16:
             raise RuntimeError("screencap returned nothing")
-        w, h, fmt = struct.unpack("<III", raw[:12])
+        w, h, _fmt = struct.unpack("<III", raw[:12])
         hdr = len(raw) - w * h * 4
         img = np.frombuffer(raw[hdr:], dtype=np.uint8).reshape(h, w, 4)
         return cv2.cvtColor(img, cv2.COLOR_RGBA2BGR)
 
-    def close(self):
-        pass
+    def close(self) -> None:
+        """Nothing to release; present for interface parity with ScrcpyCapture."""
 
 
 class ScrcpyCapture:
@@ -74,7 +80,7 @@ class ScrcpyCapture:
 
     name = "scrcpy"
 
-    def __init__(self, serial, max_size=1024, port=27199):
+    def __init__(self, serial: str, max_size: int = 1024, port: int = 27199):
         import av  # noqa: F401  (pip install av)
 
         server = self._find_server()
@@ -85,10 +91,27 @@ class ScrcpyCapture:
         adb("push", server, "/data/local/tmp/scrcpy-server.jar", serial=serial)
         adb("forward", f"tcp:{port}", "localabstract:scrcpy", serial=serial)
         self.proc = subprocess.Popen(
-            [ADB, "-s", serial, "shell", "CLASSPATH=/data/local/tmp/scrcpy-server.jar", "app_process", "/",
-             "com.genymobile.scrcpy.Server", version, "tunnel_forward=true", "audio=false", "control=false",
-             "raw_stream=true", f"max_size={max_size}", "max_fps=30", "video_codec=h264", "cleanup=true"],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            [
+                ADB,
+                "-s",
+                serial,
+                "shell",
+                "CLASSPATH=/data/local/tmp/scrcpy-server.jar",
+                "app_process",
+                "/",
+                "com.genymobile.scrcpy.Server",
+                version,
+                "tunnel_forward=true",
+                "audio=false",
+                "control=false",
+                "raw_stream=true",
+                f"max_size={max_size}",
+                "max_fps=30",
+                "video_codec=h264",
+                "cleanup=true",
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
         )
         # `adb forward` accepts the TCP connection even before the server listens, then
         # closes it; retry until the first real bytes of the stream arrive.
@@ -123,8 +146,11 @@ class ScrcpyCapture:
 
     @staticmethod
     def _find_server():
-        for p in ["/opt/homebrew/share/scrcpy/scrcpy-server", "/usr/local/share/scrcpy/scrcpy-server",
-                  "/usr/share/scrcpy/scrcpy-server"]:
+        for p in [
+            "/opt/homebrew/share/scrcpy/scrcpy-server",
+            "/usr/local/share/scrcpy/scrcpy-server",
+            "/usr/share/scrcpy/scrcpy-server",
+        ]:
             if Path(p).exists():
                 return p
         return None
@@ -149,21 +175,21 @@ class ScrcpyCapture:
             data = b""
 
     def grab(self) -> np.ndarray:
+        """Return a copy of the most recently decoded frame."""
         return self.frame.copy()
 
-    def close(self):
+    def close(self) -> None:
+        """Stop the decoder thread and the on-device server (best effort)."""
         self.running = False
-        try:
+        # Socket may already be closed by the peer and the process may have exited.
+        with contextlib.suppress(OSError):
             self.sock.close()
-        except Exception:
-            pass
-        try:
+        with contextlib.suppress(OSError):
             self.proc.kill()
-        except Exception:
-            pass
 
 
-def open_capture(serial, prefer="auto"):
+def open_capture(serial: str, prefer: str = "auto") -> ScrcpyCapture | ScreencapCapture:
+    """Open the fastest available capture backend (scrcpy if allowed and working, else screencap)."""
     if prefer in ("auto", "scrcpy") and shutil.which("scrcpy"):
         try:
             return ScrcpyCapture(serial)
@@ -175,14 +201,16 @@ def open_capture(serial, prefer="auto"):
 class Tapper:
     """Persistent `adb shell` so each tap doesn't pay process start-up."""
 
-    def __init__(self, serial):
+    def __init__(self, serial: str):
         self.p = subprocess.Popen([ADB, "-s", serial, "shell"], stdin=subprocess.PIPE, text=True, bufsize=1)
 
-    def tap(self, x, y):
+    def tap(self, x: float, y: float) -> None:
+        """Tap device coordinates (x, y)."""
         self.p.stdin.write(f"input tap {int(x)} {int(y)}\n")
         self.p.stdin.flush()
 
-    def close(self):
+    def close(self) -> None:
+        """Exit the shell, killing it if it does not exit promptly."""
         try:
             self.p.stdin.write("exit\n")
             self.p.stdin.flush()
@@ -191,7 +219,8 @@ class Tapper:
             self.p.kill()
 
 
-def screen_size(serial):
+def screen_size(serial: str) -> tuple[int, int]:
+    """Device screen size (w, h) in pixels, preferring the override size if one is set."""
     out = adb("shell", "wm", "size", serial=serial)
     nums = [ln.split(":")[-1].strip() for ln in out.splitlines() if "size" in ln]
     w, h = map(int, nums[-1].split("x"))
@@ -226,10 +255,16 @@ if __name__ == "__main__":
             seen.add(cap.frame_time)
             ages.append((time.time() - cap.frame_time) * 1000)
             time.sleep(0.005)
-        print(f"capture={cap.name}: grab {np.median(lat):.1f} ms, stream {len(seen)/3:.0f} fps (static screens send fewer), "
-              f"decoded-frame age median {np.median(ages):.0f} ms (+ encoder/transport delay on the device)")
+        print(
+            f"capture={cap.name}: grab {np.median(lat):.1f} ms, "
+            f"stream {len(seen) / 3:.0f} fps (static screens send fewer), "
+            f"decoded-frame age median {np.median(ages):.0f} ms (+ encoder/transport delay on the device)"
+        )
     else:
-        print(f"capture={cap.name}: median {np.median(lat):.0f} ms, min {min(lat):.0f}, max {max(lat):.0f} over {a.n} grabs")
+        print(
+            f"capture={cap.name}: median {np.median(lat):.0f} ms, "
+            f"min {min(lat):.0f}, max {max(lat):.0f} over {a.n} grabs"
+        )
     out = ROOT / "config" / "last_frame.png"
     out.parent.mkdir(exist_ok=True)
     cv2.imwrite(str(out), img)

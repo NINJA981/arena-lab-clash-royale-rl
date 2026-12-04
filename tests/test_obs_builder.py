@@ -1,8 +1,9 @@
 """Live obs/mask builder must agree with the simulator's own masks."""
+
 import numpy as np
-from sim.env import CREnv, random_masked_actions
-from live.obs_builder import build_mask, DeckTracker, CARD_IDS, CARD_META
-from sim.env import TILES
+
+from live.obs_builder import CARD_IDS, CARD_META, DeckTracker, build_mask
+from sim.env import TILES, CREnv, random_masked_actions
 
 
 def test_python_mask_matches_server_mask():
@@ -17,7 +18,7 @@ def test_python_mask_matches_server_mask():
                     card = CARD_IDS[int(obs[i, 394 + (a - 1) // TILES]) - 1]
                     assert abs(obs[i, 384] * 10 - CARD_META[card]["cost"]) < 1e-3, (a, card)
                 checked += 1
-                towers_down += int((obs[i, 384 + 7:384 + 9] == 0).any())
+                towers_down += int((obs[i, 384 + 7 : 384 + 9] == 0).any())
             # teacher-free: random play so enemy towers sometimes fall
             obs, mask, *_ = env.step(random_masked_actions(mask, rng))
     assert checked > 10000 and towers_down > 100
