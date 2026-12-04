@@ -2,6 +2,7 @@
   "name": "cr-agent-sim",
   "private": true,
   "type": "module",
+  "description": "Runs sim/server.ts (the simulator bridge) with tsx.",
   "devDependencies": {
     "tsx": "^4.19.0"
   },
