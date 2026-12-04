@@ -125,7 +125,14 @@ def render_final_results() -> None:
         )
     latency = data.read_json(data.LATENCY)
     if latency:
-        c3.metric("Decision time (1 CPU thread)", f"{latency['ms_mean']:.2f} ms", f"p95 {latency['ms_p95']:.2f} ms")
+        c3.metric(
+            f"Model inference per decision (1 CPU thread, {latency.get('machine', '?')})",
+            f"{latency['ms_mean']:.2f} ms",
+            f"p95 {latency['ms_p95']:.2f} ms",
+            delta_color="off",
+            help="Policy network only. Screen capture and screen reading on the phone take longer; "
+            "see the live play log below.",
+        )
     st.dataframe(
         res.style.format({"Untrained (epoch 0)": "{:.1%}", "Final model": "{:.1%}"}, na_rep="-"),
         hide_index=True,
