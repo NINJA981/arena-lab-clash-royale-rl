@@ -6,8 +6,8 @@ Each row of the PS-AI-02 rubric, the claim made for **CR Agent**, the file that 
 
 | Claim | Evidence | Check |
 |---|---|---|
-| The policy is our own architecture: a board-as-tokens Transformer, d=128, 3 layers, 4 heads | `agent/model.py` (206 lines). The constructor only builds layers and loads nothing | read the file |
-| Training starts from random weights (`torch.manual_seed(0)`) | `agent/train_bc.py:95`. The trained BC weights sit 17.2 L2 from a fresh seed-0 network but 157–159 from seeds 1–3. The value head, which imitation does not train, is bit-identical to the seed-0 init | `python training_evidence/verify_training.py` (section 3); chart `training_evidence/charts/05_init_fingerprint.png` |
+| The policy is our own architecture: a board-as-tokens Transformer, d=128, 3 layers, 4 heads | `agent/model.py` (`Policy`). The constructor only builds layers and loads nothing | read the file |
+| Training starts from random weights (`torch.manual_seed(0)`) | `agent/train_bc.py`, `main()`: `torch.manual_seed(0)` runs before `Policy()` is built. The trained BC weights sit 17.2 L2 from a fresh seed-0 network but 157–159 from seeds 1–3. The value head, which imitation does not train, is bit-identical to the seed-0 init | `python training_evidence/verify_training.py` (section 3); chart `training_evidence/charts/05_init_fingerprint.png` |
 | The untrained network cannot play | Epoch-0 row in `runs/metrics.jsonl`: 0/200 wins. `runs/eval_baselines_init.json`: 4/1000 against the bot | open the files |
 | No pre-trained gameplay weights and no external AI APIs | Every training script builds `Policy()` or loads this repo's own checkpoints through one loader (`agent/common.py::load_checkpoint`, `weights_only=True`, repository paths only). Shipped checkpoint hashes are in `training_evidence/manifest.json` | `git grep -n "torch.load\|requests\|openai\|anthropic" -- agent live` |
 | Our own training code (imitation, PPO with masking and a KL penalty to BC, self-play) | `agent/train_bc.py`, `agent/train_ppo.py` | read the files |
