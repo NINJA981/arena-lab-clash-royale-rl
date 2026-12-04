@@ -1,9 +1,9 @@
 # Reports
 
-| File | Audience |
+| File | What it is |
 |---|---|
-| `judge-brief.pptx` | Judging walkthrough: benchmarks, heatmaps, demo path |
+| `cr-agent-pitch.pptx` | Pitch deck for the submission model (CR Agent). Numbers match `agents/cr-agent/training_evidence/EVIDENCE.md` |
+| `judge-brief.pptx` | Arena Lab walkthrough. Slides 6–8 use **illustrative synthetic values** (labelled on the slides) and are not evidence |
 | `engineering-brief.pptx` | Implementation contracts, PPO worked example, integration checks |
-| `plays.csv` / `battles.csv` | Exported simulation evidence (when present) |
 
-These artifacts are generated inside Arena Lab. Do not replace them with materials that cite outside model hubs or third-party gameplay weight sources.
+Evidence for every headline number is in [`/EVALUATION.md`](../EVALUATION.md).

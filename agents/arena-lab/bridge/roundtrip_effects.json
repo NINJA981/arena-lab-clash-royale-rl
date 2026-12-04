@@ -1,0 +1,1433 @@
+{
+ "battles": 4,
+ "steps": 600,
+ "seats": 2,
+ "effects": true,
+ "deck": [
+  "Cannon",
+  "Fireball",
+  "HogRider",
+  "IceGolemite",
+  "IceSpirits",
+  "Musketeer",
+  "Skeletons",
+  "Log"
+ ],
+ "checkpoint": "runs\\exp3_small_hog_mix\\best.pt",
+ "header_exact_model_read": {
+  "elixir": 1.0,
+  "elixir_reserved": 1.0,
+  "crowns": 1.0,
+  "crowns_enemy": 1.0,
+  "hand_refill_ms": 1.0,
+  "hand_card": 1.0,
+  "hand_cost": 1.0,
+  "hand_pending": 1.0,
+  "next_card": 1.0,
+  "deck": 1.0,
+  "enemy_seen": 1.0,
+  "own_king_hp": 1.0,
+  "own_king_max_hp": 1.0,
+  "own_left_hp": 1.0,
+  "own_left_max_hp": 1.0,
+  "own_right_hp": 1.0,
+  "own_right_max_hp": 1.0,
+  "enemy_king_hp": 1.0,
+  "enemy_king_max_hp": 1.0,
+  "enemy_left_hp": 1.0,
+  "enemy_left_max_hp": 1.0,
+  "enemy_right_hp": 1.0,
+  "enemy_right_max_hp": 1.0,
+  "entity_count": 1.0,
+  "pending_count": 1.0,
+  "time_ms": 1.0,
+  "section_left_ms": 1.0,
+  "full_bar_ms": 1.0,
+  "overtime": 1.0,
+  "play_open_in_ticks": 1.0,
+  "enemy_elixir": 0.5627
+ },
+ "header_mean_abs_err_model_read": {
+  "elixir": 0.0,
+  "elixir_reserved": 0.0,
+  "crowns": 0.0,
+  "crowns_enemy": 0.0,
+  "hand_refill_ms": 0.0,
+  "hand_card": 0.0,
+  "hand_cost": 0.0,
+  "hand_pending": 0.0,
+  "next_card": 0.0,
+  "deck": 0.0,
+  "enemy_seen": 0.0,
+  "own_king_hp": 0.0,
+  "own_king_max_hp": 0.0,
+  "own_left_hp": 0.0,
+  "own_left_max_hp": 0.0,
+  "own_right_hp": 0.0,
+  "own_right_max_hp": 0.0,
+  "enemy_king_hp": 0.0,
+  "enemy_king_max_hp": 0.0,
+  "enemy_left_hp": 0.0,
+  "enemy_left_max_hp": 0.0,
+  "enemy_right_hp": 0.0,
+  "enemy_right_max_hp": 0.0,
+  "entity_count": 0.0,
+  "pending_count": 0.0,
+  "time_ms": 0.0,
+  "section_left_ms": 0.0,
+  "full_bar_ms": 0.0,
+  "overtime": 0.0,
+  "play_open_in_ticks": 0.0,
+  "enemy_elixir": 865.06
+ },
+ "header_exact_other": {
+  "tick": 1.0,
+  "result": 1.0,
+  "entity_overflow": 1.0,
+  "decision_ticks": 1.0,
+  "play_delay_ticks": 1.0,
+  "seat": 0.5,
+  "episode_step": 1.0,
+  "section": 1.0,
+  "section_type": 1.0,
+  "last_refusal": 1.0,
+  "last_run_refusal": 1.0,
+  "illegal": 1.0,
+  "pending_card": 1.0,
+  "pending_x": 0.9417,
+  "pending_y": 0.9296,
+  "pending_ticks": 1.0,
+  "deck_slot": 1.0,
+  "deck_evolution": 1.0,
+  "hand_form": 1.0,
+  "ability_champion": 1.0,
+  "ability_unit": 1.0,
+  "ability_state": 1.0,
+  "ability_cooldown_ms": 1.0,
+  "ability_charges": 1.0,
+  "ability_command_ticks": 1.0,
+  "last_ability_run_refusal": 1.0,
+  "enemy_play_count": 0.374,
+  "enemy_play_card": 0.9208,
+  "enemy_play_cast": 0.9208,
+  "enemy_play_form": 1.0,
+  "enemy_play_ticks": 0.9198,
+  "enemy_play_x": 0.0829,
+  "enemy_play_y": 0.0829,
+  "enemy_play_kind": 0.9208,
+  "enemy_play_flags": 0.9923,
+  "enemy_play_point_ticks": 0.854,
+  "queue": 0.9108,
+  "deck_level": 1.0,
+  "enemy_seen_evolution": 1.0,
+  "enemy_seen_evolution_need": 1.0
+ },
+ "entity_rows": {
+  "true": 50260,
+  "built": 50260,
+  "matched": 50260,
+  "recall": 1.0,
+  "precision": 1.0
+ },
+ "entity_fields_exact_on_matched": {
+  "id": 0.3205,
+  "kind": 1.0,
+  "side": 1.0,
+  "row": 1.0,
+  "x": 1.0,
+  "y": 1.0,
+  "hp": 0.8585,
+  "max_hp": 1.0,
+  "shield": 1.0,
+  "state": 0.927,
+  "flags": 0.9989,
+  "level": 1.0,
+  "dx": 0.996,
+  "dy": 0.996,
+  "target": 0.068,
+  "target_x": 0.068,
+  "target_y": 0.068,
+  "deploy_ms": 0.9663,
+  "attack_ms": 0.8603,
+  "load_ms": 0.9649,
+  "speed_percent": 0.9919,
+  "hit_speed_percent": 0.9919,
+  "buff_count": 0.9919,
+  "buff_0": 0.9919,
+  "buff_ms_0": 0.9919,
+  "buff_1": 1.0,
+  "buff_ms_1": 1.0,
+  "buff_2": 1.0,
+  "buff_ms_2": 1.0,
+  "aim_x": 0.9446,
+  "aim_y": 0.9446,
+  "time_left_ms": 0.9957,
+  "radius": 0.9954,
+  "ability_ticks": 1.0
+ },
+ "mask": {
+  "slot_open_agree": 1.0,
+  "tile_iou_open_slots": 1.0,
+  "false_open_tiles_by_card": {
+   "Skeletons": 0,
+   "Log": 0,
+   "Musketeer": 0,
+   "HogRider": 0,
+   "Cannon": 0,
+   "IceSpirits": 0,
+   "Fireball": 0,
+   "IceGolemite": 0
+  },
+  "false_closed_tiles_by_card": {
+   "Skeletons": 0,
+   "Log": 0,
+   "Musketeer": 0,
+   "HogRider": 0,
+   "Cannon": 0,
+   "IceSpirits": 0,
+   "Fireball": 0,
+   "IceGolemite": 0
+  }
+ },
+ "state_confusion_kind:true->built": {
+  "2:0->0": 25200,
+  "1:1->1": 9720,
+  "1:0->0": 2893,
+  "3:-1->-1": 2784,
+  "1:2->2": 2267,
+  "2:2->2": 1810,
+  "1:4->4": 1686,
+  "2:2->0": 1234,
+  "1:2->0": 998,
+  "1:2->1": 726,
+  "1:1->0": 422,
+  "4:-1->-1": 232,
+  "1:1->2": 110,
+  "1:0->2": 102,
+  "1:5->1": 44
+ },
+ "policy": {
+  "decisions": 2400,
+  "mean_total_variation": 0.0,
+  "median_total_variation": 0.0,
+  "argmax_agree": 0.9954
+ },
+ "examples": {
+  "queue": [
+   [
+    0,
+    [
+     853,
+     516,
+     845,
+     285
+    ],
+    [
+     853,
+     -1,
+     -1,
+     -1
+    ]
+   ],
+   [
+    0,
+    [
+     845,
+     956,
+     827,
+     1090
+    ],
+    [
+     845,
+     -1,
+     -1,
+     -1
+    ]
+   ],
+   [
+    0,
+    [
+     853,
+     1385,
+     1090,
+     516
+    ],
+    [
+     853,
+     -1,
+     -1,
+     -1
+    ]
+   ]
+  ],
+  "seat": [
+   [
+    0,
+    [
+     1
+    ],
+    [
+     0
+    ]
+   ],
+   [
+    0,
+    [
+     1
+    ],
+    [
+     0
+    ]
+   ],
+   [
+    0,
+    [
+     1
+    ],
+    [
+     0
+    ]
+   ]
+  ],
+  "entity.id": [
+   [
+    0,
+    "KingTower",
+    0,
+    3
+   ],
+   [
+    0,
+    "PrincessTower",
+    1,
+    5
+   ],
+   [
+    0,
+    "PrincessTower",
+    2,
+    4
+   ]
+  ],
+  "entity.target": [
+   [
+    1,
+    "KingTower",
+    5,
+    -1
+   ],
+   [
+    1,
+    "PrincessTower",
+    4,
+    -1
+   ],
+   [
+    1,
+    "PrincessTower",
+    5,
+    -1
+   ]
+  ],
+  "entity.target_x": [
+   [
+    1,
+    "KingTower",
+    3500,
+    0
+   ],
+   [
+    1,
+    "PrincessTower",
+    14500,
+    0
+   ],
+   [
+    1,
+    "PrincessTower",
+    3500,
+    0
+   ]
+  ],
+  "entity.target_y": [
+   [
+    1,
+    "KingTower",
+    25500,
+    0
+   ],
+   [
+    1,
+    "PrincessTower",
+    25500,
+    0
+   ],
+   [
+    1,
+    "PrincessTower",
+    25500,
+    0
+   ]
+  ],
+  "pending_x": [
+   [
+    35,
+    [
+     14501,
+     0,
+     0,
+     0
+    ],
+    [
+     14500,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    35,
+    [
+     14501,
+     0,
+     0,
+     0
+    ],
+    [
+     14500,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    35,
+    [
+     14501,
+     0,
+     0,
+     0
+    ],
+    [
+     14500,
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "pending_y": [
+   [
+    35,
+    [
+     14501,
+     0,
+     0,
+     0
+    ],
+    [
+     14500,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    35,
+    [
+     14501,
+     0,
+     0,
+     0
+    ],
+    [
+     14500,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    35,
+    [
+     14501,
+     0,
+     0,
+     0
+    ],
+    [
+     14500,
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "entity.deploy_ms": [
+   [
+    39,
+    "HogRider",
+    750,
+    0
+   ],
+   [
+    39,
+    "IceSpirits",
+    750,
+    0
+   ],
+   [
+    39,
+    "HogRider",
+    750,
+    0
+   ]
+  ],
+  "enemy_play_x": [
+   [
+    39,
+    [
+     3500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     2819,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    40,
+    [
+     3500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     2819,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    41,
+    [
+     3500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     2819,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "enemy_play_y": [
+   [
+    39,
+    [
+     17499,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     17960,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    40,
+    [
+     17499,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     17960,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    41,
+    [
+     17499,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     17960,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "entity.state": [
+   [
+    42,
+    "HogRider",
+    1,
+    0
+   ],
+   [
+    42,
+    "IceSpirits",
+    1,
+    0
+   ],
+   [
+    42,
+    "HogRider",
+    1,
+    0
+   ]
+  ],
+  "entity.attack_ms": [
+   [
+    46,
+    "PrincessTower",
+    100,
+    0
+   ],
+   [
+    46,
+    "PrincessTower",
+    150,
+    0
+   ],
+   [
+    46,
+    "PrincessTower",
+    100,
+    0
+   ]
+  ],
+  "entity.load_ms": [
+   [
+    48,
+    "Musketeer",
+    100,
+    0
+   ],
+   [
+    48,
+    "Musketeer",
+    100,
+    0
+   ],
+   [
+    48,
+    "Musketeer",
+    100,
+    0
+   ]
+  ],
+  "entity.aim_x": [
+   [
+    49,
+    "TowerPrincessProjectile",
+    3264,
+    0
+   ],
+   [
+    49,
+    "TowerPrincessProjectile",
+    14736,
+    0
+   ],
+   [
+    49,
+    "TowerPrincessProjectile",
+    14736,
+    0
+   ]
+  ],
+  "entity.aim_y": [
+   [
+    49,
+    "TowerPrincessProjectile",
+    13324,
+    0
+   ],
+   [
+    49,
+    "TowerPrincessProjectile",
+    18675,
+    0
+   ],
+   [
+    49,
+    "TowerPrincessProjectile",
+    18676,
+    0
+   ]
+  ],
+  "entity.hp": [
+   [
+    50,
+    "HogRider",
+    1480,
+    1697
+   ],
+   [
+    50,
+    "HogRider",
+    1480,
+    1697
+   ],
+   [
+    51,
+    "HogRider",
+    1588,
+    1697
+   ]
+  ],
+  "entity.speed_percent": [
+   [
+    53,
+    "HogRider",
+    0,
+    100
+   ],
+   [
+    53,
+    "HogRider",
+    0,
+    100
+   ],
+   [
+    54,
+    "HogRider",
+    0,
+    100
+   ]
+  ],
+  "entity.hit_speed_percent": [
+   [
+    53,
+    "HogRider",
+    0,
+    100
+   ],
+   [
+    53,
+    "HogRider",
+    0,
+    100
+   ],
+   [
+    54,
+    "HogRider",
+    0,
+    100
+   ]
+  ],
+  "entity.buff_count": [
+   [
+    53,
+    "HogRider",
+    1,
+    0
+   ],
+   [
+    53,
+    "HogRider",
+    1,
+    0
+   ],
+   [
+    54,
+    "HogRider",
+    1,
+    0
+   ]
+  ],
+  "entity.buff_0": [
+   [
+    53,
+    "HogRider",
+    59,
+    -1
+   ],
+   [
+    53,
+    "HogRider",
+    59,
+    -1
+   ],
+   [
+    54,
+    "HogRider",
+    59,
+    -1
+   ]
+  ],
+  "entity.buff_ms_0": [
+   [
+    53,
+    "HogRider",
+    950,
+    0
+   ],
+   [
+    53,
+    "HogRider",
+    950,
+    0
+   ],
+   [
+    54,
+    "HogRider",
+    700,
+    0
+   ]
+  ],
+  "entity.dx": [
+   [
+    58,
+    "MusketeerProjectile",
+    151,
+    0
+   ],
+   [
+    58,
+    "MusketeerProjectile",
+    -151,
+    0
+   ],
+   [
+    61,
+    "Skeleton",
+    408,
+    260
+   ]
+  ],
+  "entity.dy": [
+   [
+    58,
+    "MusketeerProjectile",
+    -4996,
+    0
+   ],
+   [
+    58,
+    "MusketeerProjectile",
+    4996,
+    0
+   ],
+   [
+    61,
+    "Skeleton",
+    533,
+    1380
+   ]
+  ],
+  "entity.time_left_ms": [
+   [
+    66,
+    "FreezeIceGolemite",
+    950,
+    0
+   ],
+   [
+    66,
+    "FreezeIceGolemite",
+    950,
+    0
+   ],
+   [
+    67,
+    "FreezeIceGolemite",
+    700,
+    0
+   ]
+  ],
+  "entity.radius": [
+   [
+    66,
+    "FreezeIceGolemite",
+    2000,
+    0
+   ],
+   [
+    66,
+    "FreezeIceGolemite",
+    2000,
+    0
+   ],
+   [
+    67,
+    "FreezeIceGolemite",
+    2000,
+    0
+   ]
+  ],
+  "enemy_elixir": [
+   [
+    135,
+    [
+     80150
+    ],
+    [
+     80000
+    ]
+   ],
+   [
+    136,
+    [
+     81040
+    ],
+    [
+     80890
+    ]
+   ],
+   [
+    137,
+    [
+     81930
+    ],
+    [
+     81780
+    ]
+   ]
+  ],
+  "enemy_play_flags": [
+   [
+    173,
+    [
+     1,
+     3,
+     3,
+     3,
+     3,
+     3,
+     0,
+     0
+    ],
+    [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     0,
+     0
+    ]
+   ],
+   [
+    174,
+    [
+     1,
+     3,
+     3,
+     3,
+     3,
+     3,
+     0,
+     0
+    ],
+    [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     0,
+     0
+    ]
+   ],
+   [
+    175,
+    [
+     1,
+     3,
+     3,
+     3,
+     3,
+     3,
+     0,
+     0
+    ],
+    [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     0,
+     0
+    ]
+   ]
+  ],
+  "enemy_play_point_ticks": [
+   [
+    173,
+    [
+     -1,
+     335,
+     570,
+     595,
+     650,
+     675,
+     0,
+     0
+    ],
+    [
+     5,
+     335,
+     570,
+     595,
+     650,
+     675,
+     0,
+     0
+    ]
+   ],
+   [
+    174,
+    [
+     -1,
+     340,
+     575,
+     600,
+     655,
+     680,
+     0,
+     0
+    ],
+    [
+     10,
+     340,
+     575,
+     600,
+     655,
+     680,
+     0,
+     0
+    ]
+   ],
+   [
+    175,
+    [
+     -1,
+     345,
+     580,
+     605,
+     660,
+     685,
+     0,
+     0
+    ],
+    [
+     15,
+     345,
+     580,
+     605,
+     660,
+     685,
+     0,
+     0
+    ]
+   ]
+  ],
+  "enemy_play_count": [
+   [
+    177,
+    [
+     6
+    ],
+    [
+     7
+    ]
+   ],
+   [
+    178,
+    [
+     7
+    ],
+    [
+     8
+    ]
+   ],
+   [
+    179,
+    [
+     7
+    ],
+    [
+     8
+    ]
+   ]
+  ],
+  "enemy_play_card": [
+   [
+    177,
+    [
+     516,
+     285,
+     853,
+     1385,
+     1090,
+     827,
+     -1,
+     -1
+    ],
+    [
+     516,
+     516,
+     285,
+     853,
+     1385,
+     1090,
+     827,
+     -1
+    ]
+   ],
+   [
+    178,
+    [
+     1090,
+     516,
+     285,
+     853,
+     1385,
+     1090,
+     827,
+     -1
+    ],
+    [
+     1090,
+     516,
+     516,
+     285,
+     853,
+     1385,
+     1090,
+     827
+    ]
+   ],
+   [
+    179,
+    [
+     1090,
+     516,
+     285,
+     853,
+     1385,
+     1090,
+     827,
+     -1
+    ],
+    [
+     1090,
+     516,
+     516,
+     285,
+     853,
+     1385,
+     1090,
+     827
+    ]
+   ]
+  ],
+  "enemy_play_cast": [
+   [
+    177,
+    [
+     516,
+     285,
+     853,
+     1385,
+     1090,
+     827,
+     -1,
+     -1
+    ],
+    [
+     516,
+     516,
+     285,
+     853,
+     1385,
+     1090,
+     827,
+     -1
+    ]
+   ],
+   [
+    178,
+    [
+     1090,
+     516,
+     285,
+     853,
+     1385,
+     1090,
+     827,
+     -1
+    ],
+    [
+     1090,
+     516,
+     516,
+     285,
+     853,
+     1385,
+     1090,
+     827
+    ]
+   ],
+   [
+    179,
+    [
+     1090,
+     516,
+     285,
+     853,
+     1385,
+     1090,
+     827,
+     -1
+    ],
+    [
+     1090,
+     516,
+     516,
+     285,
+     853,
+     1385,
+     1090,
+     827
+    ]
+   ]
+  ],
+  "enemy_play_ticks": [
+   [
+    177,
+    [
+     25,
+     355,
+     590,
+     615,
+     670,
+     695,
+     0,
+     0
+    ],
+    [
+     5,
+     25,
+     355,
+     590,
+     615,
+     670,
+     695,
+     0
+    ]
+   ],
+   [
+    178,
+    [
+     5,
+     30,
+     360,
+     595,
+     620,
+     675,
+     700,
+     0
+    ],
+    [
+     5,
+     10,
+     30,
+     360,
+     595,
+     620,
+     675,
+     700
+    ]
+   ],
+   [
+    179,
+    [
+     10,
+     35,
+     365,
+     600,
+     625,
+     680,
+     705,
+     0
+    ],
+    [
+     10,
+     15,
+     35,
+     365,
+     600,
+     625,
+     680,
+     705
+    ]
+   ]
+  ],
+  "enemy_play_kind": [
+   [
+    177,
+    [
+     3,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     3,
+     3,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0
+    ]
+   ],
+   [
+    178,
+    [
+     1,
+     3,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     3,
+     3,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   ],
+   [
+    179,
+    [
+     1,
+     3,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     3,
+     3,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   ]
+  ],
+  "entity.flags": [
+   [
+    454,
+    "KingTower",
+    97,
+    353
+   ],
+   [
+    454,
+    "KingTower",
+    97,
+    353
+   ],
+   [
+    455,
+    "KingTower",
+    97,
+    353
+   ]
+  ]
+ }
+}

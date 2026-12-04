@@ -1,0 +1,1412 @@
+{
+ "battles": 4,
+ "steps": 600,
+ "seats": 2,
+ "effects": false,
+ "deck": [
+  "Knight",
+  "Archer",
+  "Musketeer",
+  "Giant",
+  "MiniPekka",
+  "Fireball",
+  "Arrows",
+  "Zap"
+ ],
+ "checkpoint": "runs\\exp1_vs_random\\policy.pt",
+ "header_exact_model_read": {
+  "elixir": 1.0,
+  "elixir_reserved": 1.0,
+  "crowns": 1.0,
+  "crowns_enemy": 1.0,
+  "hand_refill_ms": 1.0,
+  "hand_card": 1.0,
+  "hand_cost": 1.0,
+  "hand_pending": 1.0,
+  "next_card": 1.0,
+  "deck": 1.0,
+  "enemy_seen": 0.1963,
+  "own_king_hp": 1.0,
+  "own_king_max_hp": 1.0,
+  "own_left_hp": 1.0,
+  "own_left_max_hp": 1.0,
+  "own_right_hp": 1.0,
+  "own_right_max_hp": 1.0,
+  "enemy_king_hp": 1.0,
+  "enemy_king_max_hp": 1.0,
+  "enemy_left_hp": 1.0,
+  "enemy_left_max_hp": 1.0,
+  "enemy_right_hp": 1.0,
+  "enemy_right_max_hp": 1.0,
+  "entity_count": 0.6488,
+  "pending_count": 1.0,
+  "time_ms": 1.0,
+  "section_left_ms": 1.0,
+  "full_bar_ms": 1.0,
+  "overtime": 1.0,
+  "play_open_in_ticks": 1.0,
+  "enemy_elixir": 0.1963
+ },
+ "header_mean_abs_err_model_read": {
+  "elixir": 0.0,
+  "elixir_reserved": 0.0,
+  "crowns": 0.0,
+  "crowns_enemy": 0.0,
+  "hand_refill_ms": 0.0,
+  "hand_card": 0.0,
+  "hand_cost": 0.0,
+  "hand_pending": 0.0,
+  "next_card": 0.0,
+  "deck": 0.0,
+  "enemy_seen": 194.45,
+  "own_king_hp": 0.0,
+  "own_king_max_hp": 0.0,
+  "own_left_hp": 0.0,
+  "own_left_max_hp": 0.0,
+  "own_right_hp": 0.0,
+  "own_right_max_hp": 0.0,
+  "enemy_king_hp": 0.0,
+  "enemy_king_max_hp": 0.0,
+  "enemy_left_hp": 0.0,
+  "enemy_left_max_hp": 0.0,
+  "enemy_right_hp": 0.0,
+  "enemy_right_max_hp": 0.0,
+  "entity_count": 1.73,
+  "pending_count": 0.0,
+  "time_ms": 0.0,
+  "section_left_ms": 0.0,
+  "full_bar_ms": 0.0,
+  "overtime": 0.0,
+  "play_open_in_ticks": 0.0,
+  "enemy_elixir": 22106.21
+ },
+ "header_exact_other": {
+  "tick": 1.0,
+  "result": 1.0,
+  "entity_overflow": 1.0,
+  "decision_ticks": 1.0,
+  "play_delay_ticks": 1.0,
+  "seat": 0.5,
+  "episode_step": 1.0,
+  "section": 1.0,
+  "section_type": 1.0,
+  "last_refusal": 1.0,
+  "last_run_refusal": 1.0,
+  "illegal": 1.0,
+  "pending_card": 1.0,
+  "pending_x": 0.9244,
+  "pending_y": 0.9485,
+  "pending_ticks": 1.0,
+  "deck_slot": 1.0,
+  "deck_evolution": 1.0,
+  "hand_form": 1.0,
+  "ability_champion": 1.0,
+  "ability_unit": 1.0,
+  "ability_state": 1.0,
+  "ability_cooldown_ms": 1.0,
+  "ability_charges": 1.0,
+  "ability_command_ticks": 1.0,
+  "last_ability_run_refusal": 1.0,
+  "enemy_play_count": 0.1963,
+  "enemy_play_card": 0.1963,
+  "enemy_play_cast": 0.1963,
+  "enemy_play_form": 1.0,
+  "enemy_play_ticks": 0.1963,
+  "enemy_play_x": 0.1021,
+  "enemy_play_y": 0.1548,
+  "enemy_play_kind": 0.1963,
+  "enemy_play_flags": 0.6304,
+  "enemy_play_point_ticks": 0.1963,
+  "queue": 0.8669,
+  "deck_level": 1.0,
+  "enemy_seen_evolution": 1.0,
+  "enemy_seen_evolution_need": 1.0
+ },
+ "entity_rows": {
+  "true": 39636,
+  "built": 39636,
+  "matched": 39636,
+  "recall": 1.0,
+  "precision": 1.0
+ },
+ "entity_fields_exact_on_matched": {
+  "id": 0.3368,
+  "kind": 1.0,
+  "side": 1.0,
+  "row": 1.0,
+  "x": 1.0,
+  "y": 1.0,
+  "hp": 0.8664,
+  "max_hp": 1.0,
+  "shield": 1.0,
+  "state": 0.9373,
+  "flags": 0.9943,
+  "level": 1.0,
+  "dx": 1.0,
+  "dy": 1.0,
+  "target": 0.0381,
+  "target_x": 0.0381,
+  "target_y": 0.0381,
+  "deploy_ms": 0.9765,
+  "attack_ms": 0.8232,
+  "load_ms": 0.9239,
+  "speed_percent": 0.9993,
+  "hit_speed_percent": 0.9993,
+  "buff_count": 0.9993,
+  "buff_0": 0.9993,
+  "buff_ms_0": 0.9993,
+  "buff_1": 1.0,
+  "buff_ms_1": 1.0,
+  "buff_2": 1.0,
+  "buff_ms_2": 1.0,
+  "aim_x": 1.0,
+  "aim_y": 1.0,
+  "time_left_ms": 1.0,
+  "radius": 1.0,
+  "ability_ticks": 1.0
+ },
+ "mask": {
+  "slot_open_agree": 1.0,
+  "tile_iou_open_slots": 0.9977,
+  "false_open_tiles_by_card": {
+   "Arrows": 0,
+   "Zap": 0,
+   "Fireball": 0,
+   "Musketeer": 0,
+   "Knight": 0,
+   "MiniPekka": 0,
+   "Archer": 0,
+   "Giant": 0
+  },
+  "false_closed_tiles_by_card": {
+   "Arrows": 0,
+   "Zap": 0,
+   "Fireball": 0,
+   "Musketeer": 9,
+   "Knight": 1665,
+   "MiniPekka": 1746,
+   "Archer": 1971,
+   "Giant": 3852
+  }
+ },
+ "state_confusion_kind:true->built": {
+  "2:0->0": 21846,
+  "1:1->1": 9556,
+  "1:2->2": 2984,
+  "2:2->2": 1886,
+  "2:2->0": 958,
+  "1:4->4": 878,
+  "1:2->1": 612,
+  "1:2->0": 578,
+  "1:1->0": 186,
+  "1:1->2": 52,
+  "2:0->2": 46,
+  "1:4->0": 42,
+  "1:4->2": 8,
+  "1:4->1": 4
+ },
+ "policy": {
+  "decisions": 2400,
+  "mean_total_variation": 0.0033,
+  "median_total_variation": 0.002,
+  "argmax_agree": 0.9933
+ },
+ "examples": {
+  "queue": [
+   [
+    0,
+    [
+     1025,
+     18,
+     611,
+     919
+    ],
+    [
+     1025,
+     -1,
+     -1,
+     -1
+    ]
+   ],
+   [
+    0,
+    [
+     611,
+     1612,
+     1090,
+     516
+    ],
+    [
+     611,
+     -1,
+     -1,
+     -1
+    ]
+   ],
+   [
+    0,
+    [
+     1025,
+     40,
+     516,
+     18
+    ],
+    [
+     1025,
+     -1,
+     -1,
+     -1
+    ]
+   ]
+  ],
+  "seat": [
+   [
+    0,
+    [
+     1
+    ],
+    [
+     0
+    ]
+   ],
+   [
+    0,
+    [
+     1
+    ],
+    [
+     0
+    ]
+   ],
+   [
+    0,
+    [
+     1
+    ],
+    [
+     0
+    ]
+   ]
+  ],
+  "entity.id": [
+   [
+    0,
+    "KingTower",
+    0,
+    3
+   ],
+   [
+    0,
+    "PrincessTower",
+    1,
+    5
+   ],
+   [
+    0,
+    "PrincessTower",
+    2,
+    4
+   ]
+  ],
+  "entity.target": [
+   [
+    1,
+    "KingTower",
+    5,
+    -1
+   ],
+   [
+    1,
+    "PrincessTower",
+    4,
+    -1
+   ],
+   [
+    1,
+    "PrincessTower",
+    5,
+    -1
+   ]
+  ],
+  "entity.target_x": [
+   [
+    1,
+    "KingTower",
+    3500,
+    0
+   ],
+   [
+    1,
+    "PrincessTower",
+    14500,
+    0
+   ],
+   [
+    1,
+    "PrincessTower",
+    3500,
+    0
+   ]
+  ],
+  "entity.target_y": [
+   [
+    1,
+    "KingTower",
+    25500,
+    0
+   ],
+   [
+    1,
+    "PrincessTower",
+    25500,
+    0
+   ],
+   [
+    1,
+    "PrincessTower",
+    25500,
+    0
+   ]
+  ],
+  "pending_x": [
+   [
+    35,
+    [
+     14501,
+     0,
+     0,
+     0
+    ],
+    [
+     14500,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    35,
+    [
+     14501,
+     0,
+     0,
+     0
+    ],
+    [
+     14500,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    35,
+    [
+     14501,
+     0,
+     0,
+     0
+    ],
+    [
+     14500,
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "pending_y": [
+   [
+    35,
+    [
+     14501,
+     0,
+     0,
+     0
+    ],
+    [
+     14500,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    35,
+    [
+     14501,
+     0,
+     0,
+     0
+    ],
+    [
+     14500,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    35,
+    [
+     14501,
+     0,
+     0,
+     0
+    ],
+    [
+     14500,
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "entity.deploy_ms": [
+   [
+    39,
+    "Musketeer",
+    750,
+    0
+   ],
+   [
+    39,
+    "Knight",
+    750,
+    0
+   ],
+   [
+    39,
+    "Musketeer",
+    750,
+    0
+   ]
+  ],
+  "enemy_play_x": [
+   [
+    39,
+    [
+     3500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     3000,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    39,
+    [
+     3499,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     2999,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    40,
+    [
+     3500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     3000,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "entity.state": [
+   [
+    42,
+    "Musketeer",
+    1,
+    0
+   ],
+   [
+    42,
+    "Knight",
+    1,
+    0
+   ],
+   [
+    42,
+    "Musketeer",
+    1,
+    0
+   ]
+  ],
+  "entity_count": [
+   [
+    44,
+    [
+     39
+    ],
+    [
+     9
+    ]
+   ],
+   [
+    44,
+    [
+     39
+    ],
+    [
+     9
+    ]
+   ],
+   [
+    45,
+    [
+     39
+    ],
+    [
+     9
+    ]
+   ]
+  ],
+  "enemy_seen": [
+   [
+    44,
+    [
+     611,
+     40,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    [
+     611,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   ],
+   [
+    45,
+    [
+     611,
+     40,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    [
+     611,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   ],
+   [
+    46,
+    [
+     611,
+     40,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    [
+     611,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   ]
+  ],
+  "enemy_play_count": [
+   [
+    44,
+    [
+     2
+    ],
+    [
+     1
+    ]
+   ],
+   [
+    45,
+    [
+     2
+    ],
+    [
+     1
+    ]
+   ],
+   [
+    46,
+    [
+     2
+    ],
+    [
+     1
+    ]
+   ]
+  ],
+  "enemy_elixir": [
+   [
+    44,
+    [
+     19160
+    ],
+    [
+     49160
+    ]
+   ],
+   [
+    45,
+    [
+     20050
+    ],
+    [
+     50050
+    ]
+   ],
+   [
+    46,
+    [
+     20940
+    ],
+    [
+     50940
+    ]
+   ]
+  ],
+  "enemy_play_card": [
+   [
+    44,
+    [
+     40,
+     611,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    [
+     611,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   ],
+   [
+    45,
+    [
+     40,
+     611,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    [
+     611,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   ],
+   [
+    46,
+    [
+     40,
+     611,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    [
+     611,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   ]
+  ],
+  "enemy_play_cast": [
+   [
+    44,
+    [
+     40,
+     611,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    [
+     611,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   ],
+   [
+    45,
+    [
+     40,
+     611,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    [
+     611,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   ],
+   [
+    46,
+    [
+     40,
+     611,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    [
+     611,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   ]
+  ],
+  "enemy_play_ticks": [
+   [
+    44,
+    [
+     5,
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    45,
+    [
+     10,
+     35,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     35,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    46,
+    [
+     15,
+     40,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     40,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "enemy_play_y": [
+   [
+    44,
+    [
+     -1,
+     30500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    45,
+    [
+     -1,
+     30500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    46,
+    [
+     14500,
+     30500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "enemy_play_kind": [
+   [
+    44,
+    [
+     3,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    45,
+    [
+     3,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    46,
+    [
+     3,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "enemy_play_flags": [
+   [
+    44,
+    [
+     1,
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    45,
+    [
+     1,
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    46,
+    [
+     3,
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "enemy_play_point_ticks": [
+   [
+    44,
+    [
+     -1,
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    45,
+    [
+     -1,
+     35,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     35,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    46,
+    [
+     2,
+     40,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     40,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "entity.hp": [
+   [
+    46,
+    "Archer",
+    182,
+    304
+   ],
+   [
+    46,
+    "Archer",
+    182,
+    304
+   ],
+   [
+    46,
+    "Archer",
+    182,
+    304
+   ]
+  ],
+  "entity.attack_ms": [
+   [
+    50,
+    "PrincessTower",
+    250,
+    0
+   ],
+   [
+    50,
+    "PrincessTower",
+    250,
+    0
+   ],
+   [
+    50,
+    "PrincessTower",
+    250,
+    0
+   ]
+  ],
+  "entity.load_ms": [
+   [
+    55,
+    "Musketeer",
+    100,
+    0
+   ],
+   [
+    55,
+    "Musketeer",
+    100,
+    0
+   ],
+   [
+    57,
+    "Musketeer",
+    250,
+    0
+   ]
+  ],
+  "entity.flags": [
+   [
+    66,
+    "KingTower",
+    97,
+    353
+   ],
+   [
+    66,
+    "KingTower",
+    97,
+    353
+   ],
+   [
+    67,
+    "KingTower",
+    97,
+    353
+   ]
+  ],
+  "entity.speed_percent": [
+   [
+    255,
+    "PrincessTower",
+    0,
+    100
+   ],
+   [
+    255,
+    "Archer",
+    0,
+    100
+   ],
+   [
+    255,
+    "Archer",
+    0,
+    100
+   ]
+  ],
+  "entity.hit_speed_percent": [
+   [
+    255,
+    "PrincessTower",
+    0,
+    100
+   ],
+   [
+    255,
+    "Archer",
+    0,
+    100
+   ],
+   [
+    255,
+    "Archer",
+    0,
+    100
+   ]
+  ],
+  "entity.buff_count": [
+   [
+    255,
+    "PrincessTower",
+    1,
+    0
+   ],
+   [
+    255,
+    "Archer",
+    1,
+    0
+   ],
+   [
+    255,
+    "Archer",
+    1,
+    0
+   ]
+  ],
+  "entity.buff_0": [
+   [
+    255,
+    "PrincessTower",
+    270,
+    -1
+   ],
+   [
+    255,
+    "Archer",
+    270,
+    -1
+   ],
+   [
+    255,
+    "Archer",
+    270,
+    -1
+   ]
+  ],
+  "entity.buff_ms_0": [
+   [
+    255,
+    "PrincessTower",
+    300,
+    0
+   ],
+   [
+    255,
+    "Archer",
+    300,
+    0
+   ],
+   [
+    255,
+    "Archer",
+    300,
+    0
+   ]
+  ]
+ }
+}
