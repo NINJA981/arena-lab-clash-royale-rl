@@ -5,7 +5,7 @@ Three team members trained agents in parallel, each on a different simulator. Al
 | | **CR Agent** (submission) | Royale Lab | Arena Lab |
 |---|---|---|---|
 | Folder | [`cr-agent/`](cr-agent/) | [`royale-lab/`](royale-lab/) | [`arena-lab/`](arena-lab/) |
-| Simulator | Third-party open-source clone (Node), fetched at setup | RoyaleSim 0.1.66 Rust engine via RoyaleGym 0.1.35 (PyPI) | Team's private Java battle engine (not distributed) |
+| Simulator | Third-party open-source clone (Node), fetched at setup | RoyaleSim 0.1.66 Rust engine via RoyaleGym 0.1.35 (PyPI) | crforge Java battle engine (third party, not shipped) |
 | Policy | Board-as-tokens Transformer | MLP actor–critic | Structured-entity PPO policy + distilled student |
 | Parameters | **847,619** (counted by `python -m agent.model`) | 4,058,626 (README; checkpoints not shipped) | 374,809 (from the shipped checkpoints) |
 | Training | Imitation of the built-in bot → PPO (KL to BC) → self-play | PPO generations over parallel arenas | PPO vs random/scripted; distillation from a scripted teacher |
@@ -13,7 +13,7 @@ Three team members trained agents in parallel, each on a different simulator. Al
 | Evidence | `runs/eval_baselines*.json`, `runs/final_eval.json`, `training_evidence/` | `runs/royale/*/evaluation_*.json`, `history.json` | `models/*/curve.csv`, `models/*/train_log.csv` |
 | Live phone play | Yes: 6 Training Camp/tutorial matches, 3 W / 3 L | Screen capture and perception only; autonomous play not claimed | Bridge contracts and dry-run only |
 | Dashboard | Streamlit, http://127.0.0.1:8501 | FastAPI control room, http://127.0.0.1:8765 | Parallel-battle dashboard, http://127.0.0.1:8765 |
-| Runs without private parts? | Yes, once the simulator is fetched | Yes (`pip install -r requirements.txt`) | No: needs the private engine (`ARENA_ENGINE_INSTALL`, `ARENA_TABLES`) |
+| Runs without private parts? | Yes, once the simulator is fetched | Yes (`pip install -r requirements.txt`) | No: needs a local crforge build (`ARENA_ENGINE_INSTALL`, `ARENA_TABLES`) |
 
 Royale Lab and Arena Lab both default to port 8765, so run one at a time.
 

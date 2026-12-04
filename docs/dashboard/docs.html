@@ -182,7 +182,7 @@ details > div{padding:0 0 12px 22px;color:#d5deec}
 <p class="sub">Four parts: a battle simulator to train in, a dashboard to run and study battles, a phone link to play the real game, and the network itself.</p>
 <table>
   <tr><th>Part</th><th>What it is</th><th>Status</th></tr>
-  <tr><td><b>Battle simulator</b></td><td>battle engine, an open-source deterministic Clash Royale battle engine in Java, driven from Python</td><td><span class="badge ext">bundled</span></td></tr>
+  <tr><td><b>Battle simulator</b></td><td>crforge, an open-source deterministic Clash Royale battle engine in Java, driven from Python</td><td><span class="badge ext">third party</span></td></tr>
   <tr><td><b>Arena Lab</b></td><td>Our server and web UI: 20 battles at a time, live view, heatmaps, charts, datasets</td><td><span class="badge done">built &amp; running</span></td></tr>
   <tr><td><b>Phone pipeline</b></td><td>Screen capture from a real Android phone over USB, taps over adb, touch recording for demos</td><td><span class="badge done">built &amp; tested</span></td></tr>
   <tr><td><b>Policy network</b></td><td>A 1.81M-parameter CNN with a card head and a tile head, in PyTorch</td><td><span class="badge done">built</span> <span class="badge plan">not trained yet</span></td></tr>
@@ -516,10 +516,10 @@ details > div{padding:0 0 12px 22px;color:#d5deec}
   <tr><th scope="row">Average scored match length</th><td>189.4 s. Overtime rate 30.3%.</td></tr>
 </table>
 <figure>
-  <a href="index.htmlsimulator.html#dashboard-capture"><img src="index.htmlassets/arena-dashboard-heatmaps.jpg" width="1456" height="995" loading="lazy" style="display:block;width:100%;height:auto" alt="Captured Arena Lab deployment heatmaps for Blue and Red beside the territory-control map."></a>
+  <a href="../simulator.html#dashboard-capture"><img src="../assets/arena-dashboard-heatmaps.jpg" width="1456" height="995" loading="lazy" style="display:block;width:100%;height:auto" alt="Captured Arena Lab deployment heatmaps for Blue and Red beside the territory-control map."></a>
   <figcaption>The dashboard’s deployment and territory maps at capture time. Open the screenshot archive for the live batch, analytics charts, and dataset view.</figcaption>
 </figure>
-<p>Run <code>20261204-230053</code>. The screenshot archive and data notes capture the same run totals. <a href="index.htmlsimulator.html#dashboard-capture">Screenshots and captured results</a> · <a href="/api/export/dataset.zip">Current dataset ZIP</a>.</p>
+<p>Run <code>20261204-230053</code>. The screenshot archive and data notes capture the same run totals. <a href="../simulator.html#dashboard-capture">Screenshots and captured results</a> · <a href="/api/export/dataset.zip">Current dataset ZIP</a>.</p>
 <p><b>Server tech</b>: Python standard library only (<code>http.server</code>, threads, server-sent events) on top of the battle engine's Python package and NumPy. <b>UI tech</b>: plain HTML, CSS and JavaScript with Canvas and SVG, no frameworks or CDN, so it runs offline.</p>
 </section>
 

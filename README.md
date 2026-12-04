@@ -61,7 +61,7 @@ Retraining from scratch: `python -m agent.train_bc` (20,000 teacher games, then 
 |---|---|---|---|
 | 1 | http://127.0.0.1:4173/ | Technical website: architecture, observation/action contract, training, evaluation, Decision Lab | `python scripts/serve_docs.py` (standard library only) |
 | 2 | http://127.0.0.1:4173/team.html | Team engineering guide | same server |
-| 3 | http://127.0.0.1:8765/ | Parallel-battle simulator dashboard: 20 live battles, placement heatmaps, analytics | `python agents/arena-lab/sim/server.py` (needs the Arena Lab battle engine, see [agents/arena-lab](agents/arena-lab/README.md)) |
+| 3 | http://127.0.0.1:8765/ | Parallel-battle simulator dashboard: 20 live battles, placement heatmaps, analytics | `python agents/arena-lab/sim/server.py` (needs the crforge battle engine, see [agents/arena-lab](agents/arena-lab/README.md)) |
 
 A static copy of link 3 is served at http://127.0.0.1:4173/dashboard/. The submission model's own live dashboard runs at http://127.0.0.1:8501 (see above).
 
@@ -105,7 +105,7 @@ agents/
   README.md          the three agents side by side
   cr-agent/          SUBMISSION: token Transformer, BC -> PPO, live phone play, dashboard, evidence pack
   royale-lab/        supporting experiment: 4.06M MLP actor-critic, PPO in RoyaleSim, FastAPI control room
-  arena-lab/         supporting experiment: structured-entity PPO + distillation on a private battle engine, bridge contracts
+  arena-lab/         supporting experiment: structured-entity PPO + distillation on the crforge engine, bridge contracts
 docs/
   site/              technical website (link 1 and 2)
   dashboard/         static copy of the simulator dashboard
@@ -123,7 +123,7 @@ The three agents were built in parallel by team members on different simulators.
 - **Live sample is small.** Six phone matches (3 W / 3 L). The simulator results are the statistically meaningful ones.
 - **Screen reading is hand-written** (template matching and colour rules, not a trained detector). Enemy troops are seen as positions without types, and our own troops are not seen.
 - **Idle-opponent row is a sanity check only.** Even the untrained network wins those games.
-- **Supporting agents:** the Royale Lab gen-200 policy wins 56% (28/50) against its scripted opponent while random actions win 44% (22/50); the intervals overlap. The Arena Lab PPO lineage does not beat random (28% at update 0 and at update 70, 32 games each). Its battle engine is private. Both are reported for completeness, not as the submission.
+- **Supporting agents:** the Royale Lab gen-200 policy wins 56% (28/50) against its scripted opponent while random actions win 44% (22/50); the intervals overlap. The Arena Lab PPO lineage does not beat random (28% at update 0 and at update 70, 32 games each). It needs a local crforge build. Both are reported for completeness, not as the submission.
 
 ## Rules we follow
 

@@ -730,9 +730,9 @@ function drawPick() {
 window.addEventListener('resize', () => S && render());
 init().catch(e => { $('#arenas').innerHTML = `<div class="empty-state">Could not reach the simulator: ${esc(e.message)}</div>`; });
 </script>
-<script src="/ui/core.js"></script>
-<script src="/ui/heat.js"></script>
-<script src="/ui/charts.js"></script>
-<script src="/ui/tables.js"></script>
+<script src="core.js"></script>
+<script src="heat.js"></script>
+<script src="charts.js"></script>
+<script src="tables.js"></script>
 </body>
 </html>

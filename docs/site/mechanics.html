@@ -49,8 +49,8 @@
 
 <section id="source" class="doc-section">
   <h2>Where the mechanics come from</h2>
-  <p>We train in the bundled local battle engine shipped with this repository. The from-scratch requirement applies to our policy network, which starts from random weights.</p>
-  <p>battle engine does not hand-tune card stats. It reads every card from the game's own data tables, by their own column names (<code>Range</code>, <code>HitSpeed</code>, <code>LoadTime</code>, <code>DeployTime</code>, <code>CollisionRadius</code>, <code>ManaCost</code>), for one data version: here <code>17.456.261209</code>. A column it does not model is refused, not guessed.</p>
+  <p>This lineage trains in crforge, a third-party open-source battle engine (Apache-2.0) that is not shipped in this repository. The from-scratch requirement applies to our policy network, which starts from random weights.</p>
+  <p>The engine does not hand-tune card stats. It reads every card from the game's own data tables, by their own column names (<code>Range</code>, <code>HitSpeed</code>, <code>LoadTime</code>, <code>DeployTime</code>, <code>CollisionRadius</code>, <code>ManaCost</code>), for one data version: here <code>17.456.261209</code>. A column it does not model is refused, not guessed.</p>
   <p>Its maintainers hold it to battles recorded in the game, tick for tick, with no tolerance: reference battles in CI on every change, and a coverage set of tens of thousands of real battles per data version scored after each merge.</p>
   <div class="system-map">
     <div><strong>Game data tables</strong><span>Range, hit speed, deploy time, radius</span></div><span class="flow-arrow" aria-hidden="true">→</span>
@@ -116,7 +116,7 @@
   <div class="table-scroll" tabindex="0" role="region" aria-label="Ownership"><table>
     <thead><tr><th scope="col">Part</th><th scope="col">Source</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Battle engine and card data</th><td>local battle engine (bundled local engine) reading the game's tables</td></tr>
+      <tr><th scope="row">Battle engine and card data</th><td>crforge (third party, Apache-2.0) reading the game's tables</td></tr>
       <tr><th scope="row">Policy network and its weights</th><td>Ours, trained from random initialization during the hackathon</td></tr>
       <tr><th scope="row">Training pipeline, curriculum, model scaling</th><td>Ours (<code>train/train_ppo.py</code>, derived from the battle engine's PPO example, credited in the file)</td></tr>
       <tr><th scope="row">Strategy library</th><td>Ours (<code>./strategies.py</code>)</td></tr>
