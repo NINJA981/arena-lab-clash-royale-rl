@@ -9,6 +9,7 @@ checkpoints relate to a random start, and four QUICK 100-game matches-vs-the-bui
 runs/final_eval.json. Nothing is trained or written by this script; it needs vendor/sim (the
 third-party simulator) to be present for the game checks.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -25,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-from agent.common import EVAL_SEED0, evaluate, load_policy  # noqa: E402
+from agent.common import EVAL_SEED0, evaluate, load_checkpoint, load_policy  # noqa: E402
 from agent.model import Policy, device, param_count  # noqa: E402
 from sim.env import CREnv, random_masked_actions  # noqa: E402
 
@@ -43,7 +44,8 @@ def sha256(path):
 
 
 def state(path):
-    return torch.load(path, map_location="cpu", weights_only=False)["model"]
+    """Model state dict of a checkpoint, loaded with the repo's safe (weights-only) loader."""
+    return load_checkpoint(path)["model"]
 
 
 def flat(sd, keys):
@@ -54,8 +56,12 @@ def quick_eval(label, policy):
     t = time.time()
     r = evaluate(policy, n_games=GAMES, workers=WORKERS)
     wins = round(r["win_rate"] * GAMES)
-    print(f"  {label:<38} {wins:>3} wins / {GAMES}  = {r['win_rate']:.0%}   crowns {r['crowns_for']:.2f}-{r['crowns_against']:.2f}"
-          f"   cards/game {r['cards_per_game']:.1f}   ({time.time() - t:.0f}s)", flush=True)
+    print(
+        f"  {label:<38} {wins:>3} wins / {GAMES}  = {r['win_rate']:.0%}   "
+        f"crowns {r['crowns_for']:.2f}-{r['crowns_against']:.2f}"
+        f"   cards/game {r['cards_per_game']:.1f}   ({time.time() - t:.0f}s)",
+        flush=True,
+    )
 
 
 print("=== 1. The model, freshly built by our code (agent/model.py) ===")
@@ -117,7 +123,10 @@ with CREnv(GAMES, WORKERS) as env:
             if results[i] is None:
                 results[i] = infos[i]
 w = sum(r["winner"] == "player" for r in results)
-print(f"  {'no model: uniformly random legal moves':<38} {w:>3} wins / {GAMES}  = {w / GAMES:.0%}   ({time.time() - t:.0f}s)")
+print(
+    f"  {'no model: uniformly random legal moves':<38} {w:>3} wins / {GAMES}  = {w / GAMES:.0%}   "
+    f"({time.time() - t:.0f}s)"
+)
 
 print("\n=== 5. The real result: 1,000 games per number (runs/final_eval.json, logs/final_eval.log) ===")
 fe = json.loads((ROOT / "runs/final_eval.json").read_text())
