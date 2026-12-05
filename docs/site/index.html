@@ -19,6 +19,7 @@
     </div>
     <nav class="tabs" role="tablist" aria-label="Portal sections">
       <button role="tab" aria-selected="true" aria-controls="tab-overview">Overview &amp; Stats</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-poc">PoC 1 &amp; 2 / Code</button>
       <button role="tab" aria-selected="false" aria-controls="tab-dashboards">Connected Dashboards</button>
       <button role="tab" aria-selected="false" aria-controls="tab-training">Training &amp; Architecture</button>
       <button role="tab" aria-selected="false" aria-controls="tab-judges">Judges' Takes</button>
@@ -54,6 +55,14 @@
         <thead><tr><th>Opponent</th><th>Untrained (Init)</th><th>Final Model (PPO 14)</th><th>Wilson 95% CI</th><th>Crowns (For / Against)</th></tr></thead>
         <tbody id="heldout-body"></tbody>
       </table>
+    </section>
+
+    <section id="tab-poc" class="panel" role="tabpanel">
+      <h1>PoC 1, PoC 2 &amp; Quick Code Redirects</h1>
+      <p class="muted">Tap any card or button below to jump directly to PoC results, live dashboards, or verified source code on GitHub.</p>
+      <div id="poc-grid" class="grid-2"></div>
+      <h2>Source Code &amp; Evidence Directory (Tap to Open)</h2>
+      <div id="code-links-grid" class="grid-3"></div>
     </section>
 
     <section id="tab-dashboards" class="panel" role="tabpanel">

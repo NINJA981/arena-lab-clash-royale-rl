@@ -15,6 +15,74 @@
   }
   tabs.forEach((b) => b.addEventListener("click", () => activateTab(b.getAttribute("aria-controls"))));
 
+  // PoC 1 & PoC 2 Cards + Tap-to-Jump Code Directory
+  const REPO_BLOB = `${D.repo.url}/blob/main`;
+  $("poc-grid").innerHTML = [
+    {
+      badge: "PoC 1 · From-Scratch & Imitation",
+      title: "PoC 1 Results: Seed-0 Init -> Behavior Cloning",
+      points: [
+        "847,619-parameter Transformer (8.48% of 10M budget), initialized from torch.manual_seed(0).",
+        "Init L2 fingerprint: 17.215 to BC vs 157-159 for seeds 1-3; value head bit-identical after BC.",
+        "Trained on 20,000 games (1,376,485 samples): BC loss 2.802 -> 0.602, tile acc 56.4% -> 77.7%.",
+        "1,000-game held-out: 0.4% (init) -> 46.7% (BC) vs scripted bot; 99.6% vs random (final)."
+      ],
+      tabJump: "tab-training",
+      tabLabel: "Tap for Epoch & Weight Tables",
+      extUrl: `${REPO_BLOB}/training_evidence/verify_training.py`,
+      extLabel: "Open Verification Code ↗"
+    },
+    {
+      badge: "PoC 2 · PPO, Self-Play & Live Tap",
+      title: "PoC 2 Results: PPO + Live Phone Tap Execution",
+      points: [
+        "14 PPO + self-play epochs: 52.0% (520/1000, CI 48.9-55.1%) same-deck; 66.9% random-deck.",
+        "Inference: 1.18 ms (arm64) / 4.84 ms (x86-64); end-to-end phone frame-to-tap ~100 ms.",
+        "11,200-state mask parity verified between Python live/obs_builder.py and Node sim/env.py.",
+        "Live phone (Training Camp, ToS-safe): 6 matches, 3W / 3L (2W / 1L with badge detection)."
+      ],
+      tabJump: "tab-dashboards",
+      tabLabel: "Tap for Live Dashboards",
+      extUrl: `${REPO_BLOB}/live/play.py`,
+      extLabel: "Open Live Tap Code ↗"
+    }
+  ].map((p) => `
+    <div class="card">
+      <div class="kpi-sub">${p.badge}</div>
+      <h3>${p.title}</h3>
+      <ul class="muted">${p.points.map((pt) => `<li>${pt}</li>`).join("")}</ul>
+      <div class="btn-row">
+        <button class="btn primary" data-jump-tab="${p.tabJump}">${p.tabLabel}</button>
+        <a class="btn" href="${p.extUrl}" target="_blank" rel="noopener">${p.extLabel}</a>
+      </div>
+    </div>`).join("");
+
+  const CODE_LINKS = [
+    { name: "Policy Transformer (847k params)", path: "agent/model.py", desc: "3-layer Pre-LN Transformer, gate pointer, 18x32 tile cross-attention, detached value head." },
+    { name: "Behavior Cloning Trainer", path: "agent/train_bc.py", desc: "Seed-0 init and 20,000-game imitation training loop." },
+    { name: "PPO & Self-Play Trainer", path: "agent/train_ppo.py", desc: "Clipped PPO, GAE, KL-to-BC anchor, and opponent pool." },
+    { name: "Live Play & ADB Tap Loop", path: "live/play.py", desc: "Capture -> perceive -> 399-float obs -> policy -> card/tile ADB tap." },
+    { name: "ADB Device & Tapper", path: "live/device.py", desc: "scrcpy/screencap frame capture and coordinate tap execution." },
+    { name: "ToS-Safe Training Camp Launcher", path: "live/launcher.py", desc: "Opens Training Camp only and refuses multiplayer Battle." },
+    { name: "Observation & Legal Mask Parity", path: "live/obs_builder.py", desc: "Builds the 399-float obs and 2,305-action legal mask." },
+    { name: "Vectorized Simulator Bridge", path: "sim/env.py", desc: "Multi-worker Node IPC bridge to pinned Tamoura engine." },
+    { name: "Security & Test Suite", path: "tests/test_security.py", desc: "weights_only=True, path checks, input sanitization, and 110 tests." }
+  ];
+
+  $("code-links-grid").innerHTML = CODE_LINKS.map((c) => `
+    <div class="card">
+      <div class="kpi-sub"><code>${c.path}</code></div>
+      <h3>${c.name}</h3>
+      <p class="muted">${c.desc}</p>
+      <div class="btn-row">
+        <a class="btn primary" href="${REPO_BLOB}/${c.path}" target="_blank" rel="noopener">Tap to Open Code ↗</a>
+      </div>
+    </div>`).join("");
+
+  document.querySelectorAll("[data-jump-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => activateTab(btn.getAttribute("data-jump-tab")));
+  });
+
   // Probe connected local services for live status dots
   document.querySelectorAll("[data-probe]").forEach((dot) => {
     fetch(dot.getAttribute("data-probe"), { mode: "no-cors" })
