@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CR Agent — Evaluation, Statistics &amp; Judge Q&amp;A Docs</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="#main">CR Agent · PS-AI-02 Documentation</a>
+    <span class="badge">847,619 params</span>
+    <span class="badge">52.0% vs Scripted Bot</span>
+    <span class="badge">99.6% vs Random</span>
+    <nav class="tabs" role="tablist" aria-label="Documentation sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-overview">Overview &amp; Stats</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-training">Training &amp; Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-judges">Judges' Takes</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-qa">Judge Q&amp;A (16)</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-improve">Scope to Improve</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section id="tab-overview" class="panel active" role="tabpanel">
+      <h1>CR Agent — Full Repository Evidence &amp; Statistics</h1>
+      <p class="muted">A compact 847,619-parameter Transformer trained from seed-0 random weights (Behavior Cloning on 20,000 games -> PPO + self-play) for PS-AI-02.</p>
+      <div id="kpi-grid" class="grid-4"></div>
+
+      <h2>Win Rate Progression (Epoch 0 -> BC 1-5 -> PPO 1-14)</h2>
+      <div class="chart-box">
+        <div id="win-chart"></div>
+        <p class="kpi-sub">Text summary: 0.0% at Epoch 0 (random init), peaking at 50.0% in BC (Epoch 4), reaching 61.5% on 200-seed eval at PPO 12 and 61.0% at PPO 14 (final), beating the 44.5% mirrored teacher baseline.</p>
+      </div>
+
+      <h2>1,000-Game Held-Out Evaluation (Unseen Seeds >= 10,000,000)</h2>
+      <table>
+        <caption>Held-out evaluation with Wilson 95% confidence intervals</caption>
+        <thead><tr><th>Opponent</th><th>Untrained (Init)</th><th>Final Model (PPO 14)</th><th>Wilson 95% CI</th><th>Crowns (For / Against)</th></tr></thead>
+        <tbody id="heldout-body"></tbody>
+      </table>
+    </section>
+
+    <section id="tab-training" class="panel" role="tabpanel">
+      <h1>Training Progression, Architecture &amp; Latency</h1>
+      <h2>Per-Epoch Metrics (200 Fixed Eval Games per Point)</h2>
+      <table>
+        <caption>BC epochs 1-5 and PPO epochs 1-14</caption>
+        <thead><tr><th>Epoch</th><th>Phase</th><th>Win %</th><th>Crowns</th><th>Cards/Game</th><th>Loss</th><th>Val Tile Acc</th><th>KL to BC</th></tr></thead>
+        <tbody id="epochs-body"></tbody>
+      </table>
+
+      <h2>Parameter Groups &amp; Seed-0 Weight Fingerprint</h2>
+      <p class="muted">Seed-0 init to BC L2 = <strong>17.215</strong> (vs 157-159 for seeds 1-3). Value head (16,641 params) is bit-identical to seed-0 after BC, then updates 8.463% in PPO.</p>
+      <table>
+        <thead><tr><th>Parameter Group</th><th>Parameters</th><th>Init -> BC (%)</th><th>BC -> PPO (%)</th></tr></thead>
+        <tbody id="arch-body"></tbody>
+      </table>
+
+      <h2>Inference &amp; End-to-End Latency</h2>
+      <table>
+        <thead><tr><th>Target</th><th>Mean</th><th>p50</th><th>p95</th></tr></thead>
+        <tbody id="latency-body"></tbody>
+      </table>
+
+      <h2>Opponent Deck Sweep (BC Checkpoint)</h2>
+      <table>
+        <thead><tr><th>Opponent Deck</th><th>Win Rate</th><th>Crowns (For / Against)</th><th>At-Cap Wait Lockup</th></tr></thead>
+        <tbody id="deck-body"></tbody>
+      </table>
+    </section>
+
+    <section id="tab-judges" class="panel" role="tabpanel">
+      <h1>Judges' Takes: Strengths &amp; Skeptical Critiques</h1>
+      <h2>What Impresses Strict Judges</h2>
+      <div id="strengths-list" class="grid-2"></div>
+      <h2>Skeptical Critiques &amp; Potential Red Flags</h2>
+      <div id="critiques-list" class="grid-2"></div>
+    </section>
+
+    <section id="tab-qa" class="panel" role="tabpanel">
+      <h1>Every Possible Judge Question &amp; Evidence-Backed Answer</h1>
+      <div class="controls">
+        <label for="qa-search">Filter:</label>
+        <input id="qa-search" type="search" placeholder="Search questions or evidence...">
+        <label for="qa-cat">Category:</label>
+        <select id="qa-cat">
+          <option value="all">All categories</option>
+          <option value="integrity">From-Scratch &amp; Integrity</option>
+          <option value="training">Training &amp; RL</option>
+          <option value="live">Live Play &amp; Perception</option>
+          <option value="efficiency">Efficiency &amp; Architecture</option>
+          <option value="security">Security &amp; Testing</option>
+        </select>
+        <span id="qa-count" class="muted" aria-live="polite"></span>
+      </div>
+      <div id="qa-list"></div>
+    </section>
+
+    <section id="tab-improve" class="panel" role="tabpanel">
+      <h1>Scope to Improve (Engineering Audit)</h1>
+      <p class="muted">Concrete remaining opportunities across Code Quality, Testing, Accessibility, Security, and Sim/Live Parity.</p>
+      <table>
+        <thead><tr><th>Area</th><th>Priority</th><th>Item</th><th>Details</th></tr></thead>
+        <tbody id="improve-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    Generated from verified repository files in <code>NINJA981/arena-lab-clash-royale-rl</code> · All metrics directly measured in <code>runs/</code> and <code>training_evidence/</code>.
+  </footer>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

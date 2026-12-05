@@ -1,0 +1,6 @@
+# Runtime dependencies of the read-only dashboard (Cloud Run image). No PyTorch or OpenCV needed:
+# the dashboard only reads the logged results in runs/ and training_evidence/.
+numpy==2.5.5
+pandas==3.1.2
+streamlit==1.68.0
+altair==6.3.0

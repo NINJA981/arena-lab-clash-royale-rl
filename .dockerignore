@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+__pycache__
+*.pyc
+node_modules
+vendor
+checkpoints
+training_evidence/images
+tests
+logs
+.env
+.env.*
