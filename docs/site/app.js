@@ -15,6 +15,67 @@
   }
   tabs.forEach((b) => b.addEventListener("click", () => activateTab(b.getAttribute("aria-controls"))));
 
+  // Probe connected local services for live status dots
+  document.querySelectorAll("[data-probe]").forEach((dot) => {
+    fetch(dot.getAttribute("data-probe"), { mode: "no-cors" })
+      .then(() => dot.classList.add("up"))
+      .catch(() => {});
+  });
+
+  // Connected Dashboards Hub Cards + Inline Frame Switcher
+  const DASHBOARDS = [
+    {
+      name: "Simulator & Live Heatmaps",
+      url: "http://127.0.0.1:8765/",
+      desc: "20-battle real-time simulation stream, deployment/presence heatmaps, deck presets, and dataset export.",
+      badge: "Port 8765"
+    },
+    {
+      name: "Sim Mechanics Reference",
+      url: "http://127.0.0.1:8765/docs",
+      desc: "Detailed battle mechanics documentation and verified game rules.",
+      badge: "Port 8765/docs"
+    },
+    {
+      name: "Model 1 vs Model 2 Multi-Page",
+      url: "http://127.0.0.1:8501/",
+      desc: "Multi-page analytics: Heatmaps & Baseline, Self-Eval & Lag, Deck Matchups & Max Win %, Lockup Diagnostics.",
+      badge: "Port 8501"
+    },
+    {
+      name: "Main Submission Dashboard",
+      url: "http://127.0.0.1:8502/",
+      desc: "Held-out 1,000-game results, training curve, per-epoch placement heatmap, and live phone view.",
+      badge: "Port 8502"
+    },
+    {
+      name: "Technical Guide & Decision Lab",
+      url: "http://127.0.0.1:4173/",
+      desc: "Standalone technical documentation covering inputs, policy architecture, training, and interactive decision lab.",
+      badge: "Port 4173"
+    }
+  ];
+
+  $("dashboard-cards").innerHTML = DASHBOARDS.map((d, idx) => `
+    <div class="card">
+      <div class="kpi-sub">${d.badge}</div>
+      <h3>${d.name}</h3>
+      <p class="muted">${d.desc}</p>
+      <div class="btn-row">
+        <button class="btn primary" data-embed-idx="${idx}">View Inline</button>
+        <a class="btn" href="${d.url}" target="_blank" rel="noopener">Open Tab ↗</a>
+      </div>
+    </div>`).join("");
+
+  document.querySelectorAll("[data-embed-idx]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const d = DASHBOARDS[Number(btn.getAttribute("data-embed-idx"))];
+      $("portal-frame").src = d.url;
+      $("embed-title").innerHTML = `<strong>Embedded View:</strong> ${d.name} (${d.url})`;
+      $("embed-ext").href = d.url;
+    });
+  });
+
   // Overview KPIs
   $("kpi-grid").innerHTML = [
     { label: "Parameters (Budget <10M)", val: D.repo.params.toLocaleString(), sub: "8.48% of budget · 3.4 MB checkpoint", cls: "ok" },
@@ -33,13 +94,13 @@
   const xPos = (i) => PAD.l + (i / (D.epochs.length - 1)) * pw;
   const yPos = (v) => PAD.t + (1 - v) * ph;
   const pts = D.epochs.map((e, i) => `${xPos(i).toFixed(1)},${yPos(e.win).toFixed(1)}`).join(" ");
-  const colors = { init: "#9aa8c7", bc: "#4c9aff", "ppo-bot": "#f5c542", "ppo-selfplay": "#3ddc97" };
+  const colors = { init: "#94a3b8", bc: "#4c9aff", "ppo-bot": "#f5c542", "ppo-selfplay": "#3ddc97" };
   const dots = D.epochs.map((e, i) =>
     `<circle cx="${xPos(i).toFixed(1)}" cy="${yPos(e.win).toFixed(1)}" r="4.5" fill="${colors[e.phase]}"><title>${e.label}: ${(e.win * 100).toFixed(1)}% win</title></circle>`
   ).join("");
   const gridY = [0, 0.25, 0.5, 0.75, 1.0].map((v) =>
     `<line x1="${PAD.l}" y1="${yPos(v)}" x2="${W - PAD.r}" y2="${yPos(v)}" stroke="#26334d" stroke-dasharray="3,3"/>` +
-    `<text x="${PAD.l - 8}" y="${yPos(v) + 4}" text-anchor="end" fill="#9aa8c7" font-size="11">${Math.round(v * 100)}%</text>`
+    `<text x="${PAD.l - 8}" y="${yPos(v) + 4}" text-anchor="end" fill="#94a3b8" font-size="11">${Math.round(v * 100)}%</text>`
   ).join("");
   const teacherY = yPos(0.445);
   $("win-chart").innerHTML = `
@@ -49,7 +110,7 @@
       <text x="${PAD.l + 6}" y="${teacherY - 6}" fill="#b48cff" font-size="11">Mirrored teacher baseline (44.5%)</text>
       <polyline fill="none" stroke="#4c9aff" stroke-width="2.5" points="${pts}"/>
       ${dots}
-      <text x="${xPos(0)}" y="${H - 8}" text-anchor="middle" fill="#9aa8c7" font-size="11">Init</text>
+      <text x="${xPos(0)}" y="${H - 8}" text-anchor="middle" fill="#94a3b8" font-size="11">Init</text>
       <text x="${xPos(5)}" y="${H - 8}" text-anchor="middle" fill="#4c9aff" font-size="11">BC 5</text>
       <text x="${xPos(13)}" y="${H - 8}" text-anchor="middle" fill="#f5c542" font-size="11">PPO 8</text>
       <text x="${xPos(19)}" y="${H - 8}" text-anchor="middle" fill="#3ddc97" font-size="11">PPO 14</text>

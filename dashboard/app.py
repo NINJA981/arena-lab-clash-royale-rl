@@ -432,7 +432,19 @@ def render_live_log(live: list[dict]) -> None:
 
 
 # --------------------------------------------------------------------------- page
+def render_portal_nav() -> None:
+    """Render cross-dashboard navigation links in the sidebar and header."""
+    st.sidebar.markdown("### Connected Dashboards")
+    st.sidebar.page_link("http://127.0.0.1:4174/", label="Unified Control Center (:4174)")
+    st.sidebar.page_link("http://127.0.0.1:8765/", label="Simulator & Heatmaps (:8765)")
+    st.sidebar.page_link("http://127.0.0.1:8765/docs", label="Sim Mechanics Docs (:8765/docs)")
+    st.sidebar.page_link("http://127.0.0.1:8501/", label="Model 1 vs Model 2 (:8501)")
+    st.sidebar.page_link("http://127.0.0.1:4173/", label="Technical Guide (:4173)")
+
+
 def main() -> None:
+    """Render the main submission dashboard."""
+    render_portal_nav()
     st.title("CR Agent: a Clash Royale agent trained from random weights")
     st.caption(
         "847,619-parameter Transformer policy. Random init, then imitation of the simulator's bot, "

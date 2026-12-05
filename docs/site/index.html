@@ -3,18 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CR Agent — Evaluation, Statistics &amp; Judge Q&amp;A Docs</title>
+  <title>Unified Control Center — Evaluation, Dashboards &amp; Judge Q&amp;A</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+
   <header class="topbar">
-    <a class="brand" href="#main">CR Agent · PS-AI-02 Documentation</a>
-    <span class="badge">847,619 params</span>
-    <span class="badge">52.0% vs Scripted Bot</span>
-    <span class="badge">99.6% vs Random</span>
-    <nav class="tabs" role="tablist" aria-label="Documentation sections">
+    <div class="brand-wrap">
+      <div class="brand-logo" aria-hidden="true">CR</div>
+      <div>
+        <a class="brand" href="#main">Unified Control Center</a>
+        <span class="brand-sub">PS-AI-02 · 847,619 params · Model 1 &amp; Model 2 Analytics</span>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Portal sections">
       <button role="tab" aria-selected="true" aria-controls="tab-overview">Overview &amp; Stats</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-dashboards">Connected Dashboards</button>
       <button role="tab" aria-selected="false" aria-controls="tab-training">Training &amp; Architecture</button>
       <button role="tab" aria-selected="false" aria-controls="tab-judges">Judges' Takes</button>
       <button role="tab" aria-selected="false" aria-controls="tab-qa">Judge Q&amp;A (16)</button>
@@ -22,10 +27,19 @@
     </nav>
   </header>
 
+  <nav class="portal-bar" aria-label="Connected live dashboards">
+    <span class="portal-label">Live Services:</span>
+    <a class="portal-pill" href="http://127.0.0.1:8765/" target="_blank" rel="noopener"><span class="dot" data-probe="http://127.0.0.1:8765/"></span>Simulator &amp; Heatmaps (:8765)</a>
+    <a class="portal-pill" href="http://127.0.0.1:8765/docs" target="_blank" rel="noopener"><span class="dot" data-probe="http://127.0.0.1:8765/docs"></span>Sim Mechanics Docs (:8765/docs)</a>
+    <a class="portal-pill" href="http://127.0.0.1:8501/" target="_blank" rel="noopener"><span class="dot" data-probe="http://127.0.0.1:8501/"></span>Model 1 vs Model 2 (:8501)</a>
+    <a class="portal-pill" href="http://127.0.0.1:8502/" target="_blank" rel="noopener"><span class="dot" data-probe="http://127.0.0.1:8502/"></span>Submission Dashboard (:8502)</a>
+    <a class="portal-pill" href="http://127.0.0.1:4173/" target="_blank" rel="noopener"><span class="dot" data-probe="http://127.0.0.1:4173/"></span>Technical Guide (:4173)</a>
+  </nav>
+
   <main id="main">
     <section id="tab-overview" class="panel active" role="tabpanel">
-      <h1>CR Agent — Full Repository Evidence &amp; Statistics</h1>
-      <p class="muted">A compact 847,619-parameter Transformer trained from seed-0 random weights (Behavior Cloning on 20,000 games -> PPO + self-play) for PS-AI-02.</p>
+      <h1>Repository Evidence, Live Dashboards &amp; Benchmarks</h1>
+      <p class="muted">A compact 847,619-parameter Transformer trained from seed-0 random weights (Behavior Cloning on 20,000 games -> PPO + self-play) with full cross-dashboard navigation.</p>
       <div id="kpi-grid" class="grid-4"></div>
 
       <h2>Win Rate Progression (Epoch 0 -> BC 1-5 -> PPO 1-14)</h2>
@@ -40,6 +54,19 @@
         <thead><tr><th>Opponent</th><th>Untrained (Init)</th><th>Final Model (PPO 14)</th><th>Wilson 95% CI</th><th>Crowns (For / Against)</th></tr></thead>
         <tbody id="heldout-body"></tbody>
       </table>
+    </section>
+
+    <section id="tab-dashboards" class="panel" role="tabpanel">
+      <h1>Connected Dashboards &amp; Live Views</h1>
+      <p class="muted">Switch between every live dashboard in one place — open inline below or launch in a dedicated tab.</p>
+      <div id="dashboard-cards" class="grid-3"></div>
+      <div class="embed-wrap">
+        <div class="embed-bar">
+          <span id="embed-title"><strong>Embedded View:</strong> Simulator &amp; Heatmaps (http://127.0.0.1:8765/)</span>
+          <a id="embed-ext" class="btn" href="http://127.0.0.1:8765/" target="_blank" rel="noopener">Open in New Tab ↗</a>
+        </div>
+        <iframe id="portal-frame" class="portal-frame" src="http://127.0.0.1:8765/" title="Embedded dashboard view"></iframe>
+      </div>
     </section>
 
     <section id="tab-training" class="panel" role="tabpanel">
@@ -109,7 +136,7 @@
   </main>
 
   <footer>
-    Generated from verified repository files in <code>NINJA981/arena-lab-clash-royale-rl</code> · All metrics directly measured in <code>runs/</code> and <code>training_evidence/</code>.
+    Unified Control Center · All metrics verified directly from repository datasets &amp; live services.
   </footer>
   <script src="data.js"></script>
   <script src="app.js"></script>
