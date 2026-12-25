@@ -2,5 +2,5 @@
 # the dashboard only reads the logged results in runs/ and training_evidence/.
 numpy==2.5.5
 pandas==3.1.2
-streamlit==1.68.0
+streamlit==1.69.0
 altair==6.3.0
